@@ -11,6 +11,7 @@ alongside one that has them.
 ## Unreleased
 
 ### Added
+- Sprite and Text content scopes are in the Profiler's "rendering" category.
 - **Pictures read while the app runs.** `CreateSpriteFromPng` makes a sprite
   from a PNG in memory, such as a picture an app downloaded, shrunk to fit a
   size you give. The reader (`PngDecoder.h`) is our own: it reads row by row

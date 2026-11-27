@@ -473,7 +473,7 @@ bool TextComponent::RenderContent(const Deki::Object* owner, QuadBlit::Source& o
                                   float& outPivotY, uint8_t& outTintR, uint8_t& outTintG, uint8_t& outTintB,
                                   uint8_t& outTintA)
 {
-    DEKI_PROFILE_SCOPE_N("TextComponent::RenderContent");
+    DEKI_PROFILE_SCOPE_C("rendering", "TextComponent::RenderContent");
     if (!owner)
     {
         return false;

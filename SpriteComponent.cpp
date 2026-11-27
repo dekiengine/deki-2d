@@ -432,7 +432,7 @@ bool SpriteComponent::RenderContent(const Deki::Object* owner, QuadBlit::Source&
                                     float& outPivotY, uint8_t& outTintR, uint8_t& outTintG, uint8_t& outTintB,
                                     uint8_t& outTintA)
 {
-    DEKI_PROFILE_SCOPE_N("SpriteComponent::RenderContent");
+    DEKI_PROFILE_SCOPE_C("rendering", "SpriteComponent::RenderContent");
 
     Sprite* spr = sprite.Get();
     if (!spr || !spr->data)
