@@ -7,7 +7,11 @@
 #include <vector>
 #include <utility>
 
-// Editor extensions live in DekiEditor; the package's own types are in Deki2D.
+// Editor extensions live in DekiEditor; the package's own types are in Deki2D
+// (declared here too, so this compiles whatever a unity build puts first).
+namespace Deki2D
+{
+}
 using namespace Deki2D;
 
 namespace DekiEditor

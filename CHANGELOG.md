@@ -11,6 +11,9 @@ alongside one that has them.
 ## Unreleased
 
 ### Added
+- **FPS Counter**: writes the frames a second, the time a frame takes and
+  the longest frame into the Text on its object, twice a second while the
+  game runs. Pin it to a corner with a Screen Anchor.
 - Sprite and Text content scopes are in the Profiler's "rendering" category.
 - **Pictures read while the app runs.** `CreateSpriteFromPng` makes a sprite
   from a PNG in memory, such as a picture an app downloaded, shrunk to fit a
