@@ -173,7 +173,7 @@ ImU32 PaletteU32(const ImVec4& c, float alpha = 1.0f)
 // A checkerboard over [a, b], so transparent pixels read as transparent.
 void DrawChecker(ImDrawList* dl, ImVec2 a, ImVec2 b, float cell)
 {
-    dl->AddRectFilled(a, b, IM_COL32(44, 45, 48, 255));
+    dl->AddRectFilled(a, b, PaletteU32(DekiEditor::Palette::Line2));
     if (cell < 2.0f)
     {
         return;
@@ -190,7 +190,7 @@ void DrawChecker(ImDrawList* dl, ImVec2 a, ImVec2 b, float cell)
             {
                 dl->AddRectFilled(ImVec2(a.x + i * cell, a.y + j * cell),
                                   ImVec2(std::min(a.x + (i + 1) * cell, b.x), std::min(a.y + (j + 1) * cell, b.y)),
-                                  IM_COL32(56, 57, 61, 255));
+                                  PaletteU32(DekiEditor::Palette::Line3));
             }
         }
     }
@@ -204,8 +204,9 @@ ImVec2 DrawPill(ImDrawList* dl, ImVec2 anchor, const char* text, ImU32 textCol, 
     const ImVec2 pad(8.0f * dpi, 4.0f * dpi);
     const ImVec2 size(ts.x + pad.x * 2.0f, ts.y + pad.y * 2.0f);
     const ImVec2 min = fromRight ? ImVec2(anchor.x - size.x, anchor.y) : anchor;
-    dl->AddRectFilled(min, ImVec2(min.x + size.x, min.y + size.y), IM_COL32(12, 13, 15, 215), 5.0f * dpi);
-    dl->AddRect(min, ImVec2(min.x + size.x, min.y + size.y), IM_COL32(255, 255, 255, 18), 5.0f * dpi);
+    dl->AddRectFilled(min, ImVec2(min.x + size.x, min.y + size.y), PaletteU32(DekiEditor::Palette::Bg, 0.85f),
+                      5.0f * dpi);
+    dl->AddRect(min, ImVec2(min.x + size.x, min.y + size.y), PaletteU32(DekiEditor::Palette::Line2), 5.0f * dpi);
     dl->AddText(ImVec2(min.x + pad.x, min.y + pad.y), textCol, text);
     return size;
 }
@@ -230,7 +231,7 @@ void DrawThumb(ImDrawList* dl, ImTextureID tex, ImVec2 boxMin, float side, float
     }
     const ImVec2 a(boxMin.x + (side - w) * 0.5f, boxMin.y + (side - h) * 0.5f);
     dl->AddImage(tex, a, ImVec2(a.x + w, a.y + h), uv0, uv1);
-    dl->AddRect(boxMin, boxMax, IM_COL32(255, 255, 255, 22), 3.0f * dpi);
+    dl->AddRect(boxMin, boxMax, PaletteU32(DekiEditor::Palette::Line3), 3.0f * dpi);
 }
 }  // namespace
 
@@ -596,9 +597,9 @@ void SpritesheetEditorWindow::DrawSlicingControls()
             const ImVec2 rowMin = ImGui::GetCursorScreenPos();
             const bool selected = static_cast<int>(i) == m_SelectedFrame;
             // Drawn by hand: the Selectable is only the hit area.
-            ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(0, 0, 0, 0));
-            ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(0, 0, 0, 0));
-            ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0, 0, 0, 0));
+            ImGui::PushStyleColor(ImGuiCol_Header, PaletteU32(DekiEditor::Palette::Bg, 0.0f));
+            ImGui::PushStyleColor(ImGuiCol_HeaderHovered, PaletteU32(DekiEditor::Palette::Bg, 0.0f));
+            ImGui::PushStyleColor(ImGuiCol_HeaderActive, PaletteU32(DekiEditor::Palette::Bg, 0.0f));
             if (ImGui::Selectable("##frame", selected, 0, ImVec2(0.0f, rowH)))
             {
                 m_SelectedFrame = selected ? -1 : static_cast<int>(i);
@@ -619,7 +620,7 @@ void SpritesheetEditorWindow::DrawSlicingControls()
             }
             else if (rowHovered || static_cast<int>(i) == m_HoveredFrame)
             {
-                dl->AddRectFilled(rowMin, rowMax, IM_COL32(255, 255, 255, 10));
+                dl->AddRectFilled(rowMin, rowMax, PaletteU32(DekiEditor::Palette::Bg2));
             }
 
             if (m_TextureId != 0)
@@ -664,7 +665,7 @@ void SpritesheetEditorWindow::DrawTexturePreview()
     }
     ImDrawList* dl = ImGui::GetWindowDrawList();
     const ImVec2 canvasMax(origin.x + avail.x, origin.y + avail.y);
-    dl->AddRectFilled(origin, canvasMax, IM_COL32(17, 18, 20, 255));
+    dl->AddRectFilled(origin, canvasMax, PaletteU32(DekiEditor::Palette::Bg2));
     if (m_TextureId == 0)
     {
         DrawPill(dl, ImVec2(origin.x + 12.0f * dpi, origin.y + 12.0f * dpi), Tr("Loading the image..."),
@@ -712,7 +713,8 @@ void SpritesheetEditorWindow::DrawTexturePreview()
     {
         const float o = s * 3.0f * dpi;
         dl->AddRectFilled(ImVec2(imgMin.x - o, imgMin.y - o + 2.0f * dpi),
-                          ImVec2(imgMax.x + o, imgMax.y + o + 2.0f * dpi), IM_COL32(0, 0, 0, 22), o);
+                          ImVec2(imgMax.x + o, imgMax.y + o + 2.0f * dpi), PaletteU32(DekiEditor::Palette::Bg, 0.3f),
+                          o);
     }
     DrawChecker(dl, imgMin, imgMax, 8.0f * dpi);
     dl->AddImage(DekiEditor::EditorTexture::ToImGui(m_TextureId), imgMin, imgMax);
@@ -778,9 +780,9 @@ void SpritesheetEditorWindow::DrawTexturePreview()
         {
             const ImVec2 bm(a.x + 3.0f * dpi, a.y + 3.0f * dpi);
             dl->AddRectFilled(bm, ImVec2(bm.x + badge.x, bm.y + badge.y),
-                              lit ? AccentWithAlpha(1.0f) : IM_COL32(12, 13, 15, 200), 3.0f * dpi);
+                              lit ? AccentWithAlpha(1.0f) : PaletteU32(DekiEditor::Palette::Bg, 0.8f), 3.0f * dpi);
             dl->AddText(small, smallSize, ImVec2(bm.x + 4.0f * dpi, bm.y + 1.0f * dpi),
-                        lit ? IM_COL32(10, 11, 13, 255) : AccentWithAlpha(0.9f), n);
+                        lit ? PaletteU32(DekiEditor::Palette::Bg) : AccentWithAlpha(0.9f), n);
         }
     }
     m_HoveredFrame = underMouse;  // the list draws next frame with this
@@ -841,13 +843,15 @@ void SpritesheetEditorWindow::DrawTexturePreview()
     }
 
     // Zoom control: − 100% + and fit, in a pill at the bottom right.
-    dl->AddRectFilled(ctrlMin, ImVec2(ctrlMin.x + ctrlSize.x, ctrlMin.y + ctrlSize.y), IM_COL32(12, 13, 15, 225),
-                      6.0f * dpi);
-    dl->AddRect(ctrlMin, ImVec2(ctrlMin.x + ctrlSize.x, ctrlMin.y + ctrlSize.y), IM_COL32(255, 255, 255, 18),
+    // The theme's panel colours: a near-black pill with a hairline, buttons
+    // that light up like toolbar cells.
+    dl->AddRectFilled(ctrlMin, ImVec2(ctrlMin.x + ctrlSize.x, ctrlMin.y + ctrlSize.y),
+                      PaletteU32(DekiEditor::Palette::Bg, 0.88f), 6.0f * dpi);
+    dl->AddRect(ctrlMin, ImVec2(ctrlMin.x + ctrlSize.x, ctrlMin.y + ctrlSize.y), PaletteU32(DekiEditor::Palette::Line2),
                 6.0f * dpi);
-    ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(0, 0, 0, 0));
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(255, 255, 255, 22));
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(255, 255, 255, 36));
+    ImGui::PushStyleColor(ImGuiCol_Button, PaletteU32(DekiEditor::Palette::Bg, 0.0f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, DekiEditor::Palette::Line2);
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, DekiEditor::Palette::Line3);
     ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 4.0f * dpi);
     ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 0.0f));
