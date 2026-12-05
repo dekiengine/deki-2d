@@ -703,5 +703,12 @@
     "Its looks are on the child parts Back, Highlight, Thumb, Focus and the rows. Titles and a disabled list get the dimmed text colour.": "見た目は子パーツ Back、Highlight、Thumb、Focus と各行にあります。見出しと無効なリストは淡い文字色になります。",
     "Draws many pieces of one sprite, each with its own place, frame and sorting order.": "1 つのスプライトから多数のピースを描画します。ピースごとに位置、フレーム、描画順を持ちます。",
     "Sprite Batch Component": "スプライトバッチコンポーネント",
-    "The image every piece is cut from, whole or out of a spritesheet.": "すべてのピースの切り出し元となる画像です。画像全体でも、スプライトシートからでも使えます。"
+    "The image every piece is cut from, whole or out of a spritesheet.": "すべてのピースの切り出し元となる画像です。画像全体でも、スプライトシートからでも使えます。",
+    "FPS Counter": "FPS カウンター",
+    "Fps Counter Component": "FPS カウンターコンポーネント",
+    "How often it writes, in seconds: the frames a second are counted over this long.": "書き込む間隔 (秒) です。1 秒あたりのフレーム数はこの長さで数えます。",
+    "Interval": "間隔",
+    "Show Frame Time": "フレーム時間を表示",
+    "Writes the frames a second and the time a frame takes into the Text on its object.": "1 秒あたりのフレーム数と 1 フレームにかかる時間を、同じオブジェクトの Text に書き込みます。",
+    "Writes the time a frame takes too, in milliseconds, and the longest frame in the interval.": "1 フレームにかかる時間 (ミリ秒) と、間隔内で最も長かったフレームも書き込みます。"
 }

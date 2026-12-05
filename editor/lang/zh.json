@@ -703,5 +703,12 @@
     "Its looks are on the child parts Back, Highlight, Thumb, Focus and the rows. Titles and a disabled list get the dimmed text colour.": "外观在子部件 Back、Highlight、Thumb、Focus 和各行上。标题和禁用的列表使用暗淡的文字颜色。",
     "Draws many pieces of one sprite, each with its own place, frame and sorting order.": "绘制同一精灵的许多份，每份都有自己的位置、帧和排序顺序。",
     "Sprite Batch Component": "精灵批次组件",
-    "The image every piece is cut from, whole or out of a spritesheet.": "每一份所取自的图像，可以是整张图，也可以从精灵图集中切出。"
+    "The image every piece is cut from, whole or out of a spritesheet.": "每一份所取自的图像，可以是整张图，也可以从精灵图集中切出。",
+    "FPS Counter": "FPS 计数器",
+    "Fps Counter Component": "FPS 计数器组件",
+    "How often it writes, in seconds: the frames a second are counted over this long.": "写入的间隔（秒）：每秒帧数在这段时间内统计。",
+    "Interval": "间隔",
+    "Show Frame Time": "显示帧时间",
+    "Writes the frames a second and the time a frame takes into the Text on its object.": "把每秒帧数和每帧所用时间写入其对象上的 Text。",
+    "Writes the time a frame takes too, in milliseconds, and the longest frame in the interval.": "同时写入每帧所用时间（毫秒），以及间隔内最长的一帧。"
 }

@@ -703,5 +703,12 @@
     "Its looks are on the child parts Back, Highlight, Thumb, Focus and the rows. Titles and a disabled list get the dimmed text colour.": "모양은 자식 파트 Back, Highlight, Thumb, Focus와 각 행에 있습니다. 제목과 비활성화된 리스트는 흐린 글자색을 씁니다.",
     "Draws many pieces of one sprite, each with its own place, frame and sorting order.": "스프라이트 하나의 여러 조각을 각각 자체 위치, 프레임, 정렬 순서로 그립니다.",
     "Sprite Batch Component": "스프라이트 배치 컴포넌트",
-    "The image every piece is cut from, whole or out of a spritesheet.": "모든 조각을 잘라 내는 이미지입니다. 이미지 전체나 스프라이트 시트에서 잘라 냅니다."
+    "The image every piece is cut from, whole or out of a spritesheet.": "모든 조각을 잘라 내는 이미지입니다. 이미지 전체나 스프라이트 시트에서 잘라 냅니다.",
+    "FPS Counter": "FPS 카운터",
+    "Fps Counter Component": "FPS 카운터 컴포넌트",
+    "How often it writes, in seconds: the frames a second are counted over this long.": "쓰는 간격(초)입니다. 초당 프레임 수는 이 시간 동안 셉니다.",
+    "Interval": "간격",
+    "Show Frame Time": "프레임 시간 표시",
+    "Writes the frames a second and the time a frame takes into the Text on its object.": "초당 프레임 수와 프레임 하나에 걸리는 시간을 같은 오브젝트의 Text에 씁니다.",
+    "Writes the time a frame takes too, in milliseconds, and the longest frame in the interval.": "프레임 하나에 걸리는 시간(밀리초)과 간격 안에서 가장 길었던 프레임도 씁니다."
 }
