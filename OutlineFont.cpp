@@ -18,7 +18,7 @@ namespace
 // more than about a tenth of a pixel.
 int32_t CurvePieces(float bend)
 {
-    return std::clamp(1 + static_cast<int32_t>(std::sqrt(bend * 2.0f)), 1, 64);
+    return std::clamp<int32_t>(1 + static_cast<int32_t>(std::sqrt(bend * 2.0f)), 1, 64);
 }
 
 }  // namespace
