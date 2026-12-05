@@ -38,6 +38,7 @@ var NAVTREE =
       [ "ClipComponent", "index.html#c-clipcomponent", null ],
       [ "DatePickerComponent", "index.html#c-datepickercomponent", null ],
       [ "DropdownComponent", "index.html#c-dropdowncomponent", null ],
+      [ "FpsCounterComponent", "index.html#c-fpscountercomponent", null ],
       [ "GradientComponent", "index.html#c-gradientcomponent", null ],
       [ "KeyboardComponent", "index.html#c-keyboardcomponent", null ],
       [ "LedComponent", "index.html#c-ledcomponent", null ],
@@ -59,14 +60,12 @@ var NAVTREE =
       [ "TextareaComponent", "index.html#c-textareacomponent", null ]
     ] ],
     [ "更新日志", "index.html#changelog", [
-      [ "0.40.0", "index.html#autotoc_md0", null ],
-      [ "Changed", "index.html#autotoc_md1", null ],
-      [ "Added", "index.html#autotoc_md2", null ],
+      [ "0.50.0", "index.html#autotoc_md0", null ],
+      [ "Added", "index.html#autotoc_md1", null ],
+      [ "Changed", "index.html#autotoc_md2", null ],
       [ "Fixed", "index.html#autotoc_md3", null ],
-      [ "0.30.0", "index.html#autotoc_md4", null ],
-      [ "Changed", "index.html#autotoc_md5", null ],
-      [ "Added", "index.html#autotoc_md6", null ],
-      [ "Fixed", "index.html#autotoc_md7", null ]
+      [ "0.40.1", "index.html#autotoc_md4", null ],
+      [ "Fixed", "index.html#autotoc_md5", null ]
     ] ]
   ] ]
 ];
