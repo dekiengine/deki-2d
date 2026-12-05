@@ -8,7 +8,7 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
-## Unreleased
+## 0.50.0
 
 ### Added
 - **FPS Counter**: writes the frames a second, the time a frame takes and
@@ -36,6 +36,8 @@ alongside one that has them.
   a desktop's or a T-Deck's keys still type while it has the focus.
 
 ### Changed
+- `minEngine` 0.50.0: uses what is new in engine 0.50.0, so an older editor keeps
+  this package's previous version.
 - A one-colour text keeps its bake when only its colour changes: it is
   tinted as it is drawn.
 - An arc's mask (a `ShapeComponent` of kind Arc, the rings of `ArcComponent`)
