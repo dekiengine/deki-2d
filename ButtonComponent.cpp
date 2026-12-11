@@ -33,10 +33,8 @@ void ButtonComponent::Start()
     }
 
     collider->onPointerDown.push_back(
-        [this](float x, float y)
+        [this]([[maybe_unused]] float x, [[maybe_unused]] float y)
         {
-            (void)x;
-            (void)y;
             // Behind an open dialog a button does nothing.
             if (!isEnabled || FocusSystem::IsInputBlocked(GetOwner()))
             {
@@ -48,10 +46,8 @@ void ButtonComponent::Start()
         });
 
     collider->onPointerUp.push_back(
-        [this](float x, float y)
+        [this]([[maybe_unused]] float x, [[maybe_unused]] float y)
         {
-            (void)x;
-            (void)y;
             if (!isEnabled)
             {
                 return;
@@ -76,10 +72,8 @@ void ButtonComponent::Start()
         });
 
     collider->onPointerEnter.push_back(
-        [this](float x, float y)
+        [this]([[maybe_unused]] float x, [[maybe_unused]] float y)
         {
-            (void)x;
-            (void)y;
             if (!isEnabled)
             {
                 return;
@@ -91,10 +85,8 @@ void ButtonComponent::Start()
         });
 
     collider->onPointerExit.push_back(
-        [this](float x, float y)
+        [this]([[maybe_unused]] float x, [[maybe_unused]] float y)
         {
-            (void)x;
-            (void)y;
             if (!isEnabled)
             {
                 return;
@@ -233,9 +225,8 @@ void ButtonComponent::OnFocusChanged(bool focused)
     }
 }
 
-bool ButtonComponent::OnFocusKey(uint32_t key, uint32_t character)
+bool ButtonComponent::OnFocusKey(uint32_t key, [[maybe_unused]] uint32_t character)
 {
-    (void)character;
     if (key == DekiInput::Keys::Enter || key == DekiInput::Keys::Space)
     {
         Click();

@@ -67,10 +67,8 @@ void DropdownComponent::Start()
         return;
     }
     collider->onPointerUp.push_back(
-        [this](float x, float y)
+        [this]([[maybe_unused]] float x, [[maybe_unused]] float y)
         {
-            (void)x;
-            (void)y;
             DekiInput::InputCollider* col = inputCollider.Get();
             if (isEnabled && !m_Open && col && col->IsPointerInside() && !FocusSystem::IsInputBlocked(GetOwner()))
             {
@@ -93,17 +91,10 @@ void DropdownComponent::ListenToList()
         return;
     }
     m_Listening = true;
-    blocker->onPointerDown.push_back(
-        [this](float x, float y)
-        {
-            (void)x;
-            (void)y;
-            Close();
-        });
+    blocker->onPointerDown.push_back([this]([[maybe_unused]] float x, [[maybe_unused]] float y) { Close(); });
     rows->onPointerDown.push_back(
-        [this](float x, float y)
+        [this]([[maybe_unused]] float x, float y)
         {
-            (void)x;
             m_PressedRow = OptionAt(y);
             if (m_PressedRow >= 0)
             {
@@ -111,9 +102,8 @@ void DropdownComponent::ListenToList()
             }
         });
     rows->onPointerMove.push_back(
-        [this](float x, float y)
+        [this]([[maybe_unused]] float x, float y)
         {
-            (void)x;
             const int32_t option = OptionAt(y);
             if (option >= 0)
             {
@@ -121,9 +111,8 @@ void DropdownComponent::ListenToList()
             }
         });
     rows->onPointerUp.push_back(
-        [this](float x, float y)
+        [this]([[maybe_unused]] float x, float y)
         {
-            (void)x;
             const int32_t option = OptionAt(y);
             if (option >= 0 && option == m_PressedRow)
             {
@@ -257,16 +246,14 @@ float DropdownComponent::ListHeight() const
     return height * static_cast<float>(std::max<int32_t>(1, rows));
 }
 
-void DropdownComponent::OnPropertyChanged(const char* propertyName)
+void DropdownComponent::OnPropertyChanged([[maybe_unused]] const char* propertyName)
 {
-    (void)propertyName;
     m_LastLayout = 0;
     SyncParts();
 }
 
-void DropdownComponent::RuntimeUpdate(float deltaTime)
+void DropdownComponent::RuntimeUpdate([[maybe_unused]] float deltaTime)
 {
-    (void)deltaTime;
     SyncParts();
 }
 
@@ -278,9 +265,8 @@ void DropdownComponent::OnFocusChanged(bool focused)
     WidgetParts::ShowFocus(GetOwner(), focused);
 }
 
-bool DropdownComponent::OnFocusKey(uint32_t key, uint32_t character)
+bool DropdownComponent::OnFocusKey(uint32_t key, [[maybe_unused]] uint32_t character)
 {
-    (void)character;
     namespace Keys = DekiInput::Keys;
     const bool pick = key == Keys::Enter || key == Keys::Space;
     if (!m_Open)

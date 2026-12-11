@@ -791,10 +791,8 @@ void ScrollComponent::HandlePointerMove(float x, float y)
     }
 }
 
-void ScrollComponent::HandlePointerUp(float x, float y)
+void ScrollComponent::HandlePointerUp([[maybe_unused]] float x, [[maybe_unused]] float y)
 {
-    (void)x;
-    (void)y;
     if (!m_IsDragging)
     {
         return;

@@ -31,9 +31,8 @@ void TabviewComponent::Start()
         return;
     }
     collider->onPointerUp.push_back(
-        [this](float x, float y)
+        [this](float x, [[maybe_unused]] float y)
         {
-            (void)y;
             auto* col = m_Bar ? m_Bar->GetComponent<DekiInput::InputCollider>() : nullptr;
             const Deki::Object* owner = GetOwner();
             if (!isEnabled || tabs.empty() || !owner || !col || !col->IsPointerInside() || width <= 0.0f ||
@@ -84,9 +83,8 @@ Deki::Object* TabviewComponent::GetFocusObject() const
     return m_Bar ? m_Bar : GetOwner();
 }
 
-void TabviewComponent::OnPropertyChanged(const char* propertyName)
+void TabviewComponent::OnPropertyChanged([[maybe_unused]] const char* propertyName)
 {
-    (void)propertyName;
     m_Shown = static_cast<float>(selectedTab);
     m_LastLayout = 0;
     SyncParts();
@@ -104,9 +102,8 @@ void TabviewComponent::OnFocusChanged(bool focused)
     WidgetParts::ShowFocus(GetOwner(), focused);
 }
 
-bool TabviewComponent::OnFocusKey(uint32_t key, uint32_t character)
+bool TabviewComponent::OnFocusKey(uint32_t key, [[maybe_unused]] uint32_t character)
 {
-    (void)character;
     namespace Keys = DekiInput::Keys;
     if (key != Keys::Left && key != Keys::Right)
     {

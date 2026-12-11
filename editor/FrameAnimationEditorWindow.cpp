@@ -369,7 +369,6 @@ void FrameAnimationEditorWindow::OnGUI()
         ui.EndToolbar();
 
         // ── Spritesheet row (and an error, when there is one) ───────────────
-        const float pad = 12.0f * dpi;
         ui.Dummy(0.0f, 6.0f * dpi);
         DekiEditor::BeginPropertyContext();
         DrawSpritesheetPicker();
@@ -399,7 +398,6 @@ void FrameAnimationEditorWindow::OnGUI()
             ui.Dummy(1.0f, availHeight);
             ui.SameLine(0.0f, 0.0f);
         };
-        (void)pad;
 
         if (ui.BeginChild("AnimationList", listW, availHeight, false))
         {

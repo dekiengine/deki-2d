@@ -41,9 +41,8 @@ public:
         h = height;
     }
     void OnFocusChanged(bool focused) override { hasFocus = focused; }
-    bool OnFocusKey(uint32_t key, uint32_t character) override
+    bool OnFocusKey(uint32_t key, [[maybe_unused]] uint32_t character) override
     {
-        (void)character;
         lastKey = key;
         for (uint32_t k : keeps)
         {

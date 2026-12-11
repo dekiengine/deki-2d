@@ -27,20 +27,13 @@ void SwitchComponent::Start()
     {
         return;
     }
-    collider->onPointerDown.push_back(
-        [this](float x, float y)
-        {
-            (void)x;
-            (void)y;
-            m_Pressed = isEnabled && !FocusSystem::IsInputBlocked(GetOwner());
-        });
+    collider->onPointerDown.push_back([this]([[maybe_unused]] float x, [[maybe_unused]] float y)
+                                      { m_Pressed = isEnabled && !FocusSystem::IsInputBlocked(GetOwner()); });
     // A tap is a press and a release both inside, as for a button. A scroll
     // that takes the drag over cancels the press, with the pointer outside.
     collider->onPointerUp.push_back(
-        [this](float x, float y)
+        [this]([[maybe_unused]] float x, [[maybe_unused]] float y)
         {
-            (void)x;
-            (void)y;
             DekiInput::InputCollider* col = inputCollider.Get();
             if (m_Pressed && isEnabled && col && col->IsPointerInside())
             {
@@ -71,9 +64,8 @@ void SwitchComponent::AddOnToggledCallback(const ToggleCallback& callback)
     onToggled.push_back(callback);
 }
 
-void SwitchComponent::OnPropertyChanged(const char* propertyName)
+void SwitchComponent::OnPropertyChanged([[maybe_unused]] const char* propertyName)
 {
-    (void)propertyName;
     m_Shown = isOn ? 1.0f : 0.0f;
     m_LastLayout = 0;
     SyncParts();
@@ -91,9 +83,8 @@ void SwitchComponent::OnFocusChanged(bool focused)
     WidgetParts::ShowFocus(GetOwner(), focused);
 }
 
-bool SwitchComponent::OnFocusKey(uint32_t key, uint32_t character)
+bool SwitchComponent::OnFocusKey(uint32_t key, [[maybe_unused]] uint32_t character)
 {
-    (void)character;
     if (key == DekiInput::Keys::Enter || key == DekiInput::Keys::Space)
     {
         Toggle();

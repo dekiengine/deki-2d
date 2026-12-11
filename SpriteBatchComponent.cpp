@@ -106,11 +106,11 @@ bool SpriteBatchComponent::GetPieceExtents(uint32_t index, float& outWidth, floa
                                          outHeight);
 }
 
-bool SpriteBatchComponent::RenderPieceContent(uint32_t index, const Deki::Object* owner, QuadBlit::Source& outSource,
-                                              float& outPivotX, float& outPivotY, uint8_t& outTintR,
-                                              uint8_t& outTintG, uint8_t& outTintB, uint8_t& outTintA)
+bool SpriteBatchComponent::RenderPieceContent(uint32_t index, [[maybe_unused]] const Deki::Object* owner,
+                                              QuadBlit::Source& outSource, float& outPivotX, float& outPivotY,
+                                              uint8_t& outTintR, uint8_t& outTintG, uint8_t& outTintB,
+                                              uint8_t& outTintA)
 {
-    (void)owner;
     const Piece* p = PieceAt(index);
     Sprite* spr = sprite.Get();
     if (!p || !p->visible || !spr || !spr->data)

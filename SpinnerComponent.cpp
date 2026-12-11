@@ -9,9 +9,8 @@
 namespace Deki2D
 {
 
-void SpinnerComponent::OnPropertyChanged(const char* propertyName)
+void SpinnerComponent::OnPropertyChanged([[maybe_unused]] const char* propertyName)
 {
-    (void)propertyName;
     m_LastLayout = 0;
     SyncParts();
 }

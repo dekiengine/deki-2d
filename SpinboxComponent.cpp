@@ -39,9 +39,8 @@ void SpinboxComponent::Start()
         return;
     }
     collider->onPointerDown.push_back(
-        [this](float x, float y)
+        [this](float x, [[maybe_unused]] float y)
         {
-            (void)y;
             const Deki::Object* owner = GetOwner();
             if (!isEnabled || !owner || FocusSystem::IsInputBlocked(owner))
             {
@@ -58,13 +57,7 @@ void SpinboxComponent::Start()
                 Press(1);
             }
         });
-    collider->onPointerUp.push_back(
-        [this](float x, float y)
-        {
-            (void)x;
-            (void)y;
-            Release();
-        });
+    collider->onPointerUp.push_back([this]([[maybe_unused]] float x, [[maybe_unused]] float y) { Release(); });
 }
 
 void SpinboxComponent::SetValue(float newValue)
@@ -130,9 +123,8 @@ void SpinboxComponent::Release()
     m_Held = 0;
 }
 
-void SpinboxComponent::OnPropertyChanged(const char* propertyName)
+void SpinboxComponent::OnPropertyChanged([[maybe_unused]] const char* propertyName)
 {
-    (void)propertyName;
     m_LastLayout = 0;
     SyncParts();
 }
@@ -157,9 +149,8 @@ void SpinboxComponent::OnFocusChanged(bool focused)
     WidgetParts::ShowFocus(GetOwner(), focused);
 }
 
-bool SpinboxComponent::OnFocusKey(uint32_t key, uint32_t character)
+bool SpinboxComponent::OnFocusKey(uint32_t key, [[maybe_unused]] uint32_t character)
 {
-    (void)character;
     if (key == DekiInput::Keys::Left || key == DekiInput::Keys::Right)
     {
         StepBy(key == DekiInput::Keys::Right ? 1 : -1);

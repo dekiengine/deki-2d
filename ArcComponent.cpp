@@ -45,13 +45,7 @@ void ArcComponent::Start()
                 SetValueFromInput(ValueAtPoint(x, y, value));
             }
         });
-    collider->onPointerUp.push_back(
-        [this](float x, float y)
-        {
-            (void)x;
-            (void)y;
-            m_Dragging = false;
-        });
+    collider->onPointerUp.push_back([this]([[maybe_unused]] float x, [[maybe_unused]] float y) { m_Dragging = false; });
 }
 
 void ArcComponent::SetValue(float newValue)
@@ -125,16 +119,14 @@ void ArcComponent::SetValueFromInput(float newValue)
     }
 }
 
-void ArcComponent::OnPropertyChanged(const char* propertyName)
+void ArcComponent::OnPropertyChanged([[maybe_unused]] const char* propertyName)
 {
-    (void)propertyName;
     m_LastLayout = 0;
     SyncParts();
 }
 
-void ArcComponent::RuntimeUpdate(float deltaTime)
+void ArcComponent::RuntimeUpdate([[maybe_unused]] float deltaTime)
 {
-    (void)deltaTime;
     SyncParts();
 }
 
@@ -144,9 +136,8 @@ void ArcComponent::OnFocusChanged(bool focused)
     WidgetParts::ShowFocus(GetOwner(), focused);
 }
 
-bool ArcComponent::OnFocusKey(uint32_t key, uint32_t character)
+bool ArcComponent::OnFocusKey(uint32_t key, [[maybe_unused]] uint32_t character)
 {
-    (void)character;
     namespace Keys = DekiInput::Keys;
     if (key != Keys::Left && key != Keys::Right)
     {

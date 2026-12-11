@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <memory>
 #include <utility>
 
 namespace Deki2D
@@ -121,7 +122,7 @@ BitmapFont* BitmapFont::Load(const char* filePath)
         return nullptr;
     }
 
-    BitmapFont* font = new BitmapFont();
+    auto font = std::make_unique<BitmapFont>();
     const char* atlasRelPath = nullptr;
 
     if (versionLow == 4)
@@ -130,7 +131,6 @@ BitmapFont* BitmapFont::Load(const char* filePath)
         if (static_cast<size_t>(fileSize) < sizeof(FontHeaderV4))
         {
             DEKI_LOG_ERROR("BitmapFont::Load: File too small for v4 header");
-            delete font;
             return nullptr;
         }
         memcpy(&headerV4, fileData, sizeof(FontHeaderV4));
@@ -142,7 +142,6 @@ BitmapFont* BitmapFont::Load(const char* filePath)
         if (static_cast<size_t>(fileSize) < minSize)
         {
             DEKI_LOG_ERROR("BitmapFont::Load: File too small for v4 glyph data");
-            delete font;
             return nullptr;
         }
 
@@ -167,7 +166,6 @@ BitmapFont* BitmapFont::Load(const char* filePath)
             if (!font->m_Codepoints)
             {
                 DEKI_LOG_ERROR("BitmapFont: no room for %u codepoints", static_cast<unsigned>(headerV4.glyphCount));
-                delete font;
                 return nullptr;
             }
             memcpy(font->m_Codepoints.Data(), fileData + offset, codepointsSize);
@@ -178,7 +176,6 @@ BitmapFont* BitmapFont::Load(const char* filePath)
         if (!font->m_Glyphs)
         {
             DEKI_LOG_ERROR("BitmapFont: no room for %u glyphs", static_cast<unsigned>(headerV4.glyphCount));
-            delete font;
             return nullptr;
         }
         memcpy(font->m_Glyphs.Data(), fileData + offset, glyphsSize);
@@ -192,7 +189,6 @@ BitmapFont* BitmapFont::Load(const char* filePath)
         if (static_cast<size_t>(fileSize) < sizeof(FontHeaderV3))
         {
             DEKI_LOG_ERROR("BitmapFont::Load: File too small for v3 header");
-            delete font;
             return nullptr;
         }
         memcpy(&headerV3, fileData, sizeof(FontHeaderV3));
@@ -204,7 +200,6 @@ BitmapFont* BitmapFont::Load(const char* filePath)
         if (static_cast<size_t>(fileSize) < minSize)
         {
             DEKI_LOG_ERROR("BitmapFont::Load: File too small for v3 glyph data");
-            delete font;
             return nullptr;
         }
 
@@ -224,7 +219,6 @@ BitmapFont* BitmapFont::Load(const char* filePath)
             if (!font->m_Codepoints)
             {
                 DEKI_LOG_ERROR("BitmapFont: no room for %u codepoints", static_cast<unsigned>(headerV3.glyphCount));
-                delete font;
                 return nullptr;
             }
             memcpy(font->m_Codepoints.Data(), fileData + offset, codepointsSize);
@@ -235,7 +229,6 @@ BitmapFont* BitmapFont::Load(const char* filePath)
         if (!font->m_Glyphs)
         {
             DEKI_LOG_ERROR("BitmapFont: no room for %u glyphs", static_cast<unsigned>(headerV3.glyphCount));
-            delete font;
             return nullptr;
         }
         memcpy(font->m_Glyphs.Data(), fileData + offset, glyphsSize);
@@ -251,7 +244,6 @@ BitmapFont* BitmapFont::Load(const char* filePath)
         {
             DEKI_LOG_ERROR("BitmapFont::Load: Glyph count mismatch (got %u, expected %u)", header.glyphCount,
                            expectedGlyphCount);
-            delete font;
             return nullptr;
         }
 
@@ -260,7 +252,6 @@ BitmapFont* BitmapFont::Load(const char* filePath)
         if (static_cast<size_t>(fileSize) < minSize)
         {
             DEKI_LOG_ERROR("BitmapFont::Load: File too small for v1 glyph data");
-            delete font;
             return nullptr;
         }
 
@@ -275,7 +266,6 @@ BitmapFont* BitmapFont::Load(const char* filePath)
         if (!font->m_Glyphs)
         {
             DEKI_LOG_ERROR("BitmapFont: no room for %u glyphs", static_cast<unsigned>(header.glyphCount));
-            delete font;
             return nullptr;
         }
         memcpy(font->m_Glyphs.Data(), fileData + sizeof(FontHeader), glyphsSize);
@@ -288,7 +278,6 @@ BitmapFont* BitmapFont::Load(const char* filePath)
         if (static_cast<size_t>(fileSize) < sizeof(FontHeaderV2))
         {
             DEKI_LOG_ERROR("BitmapFont::Load: File too small for v2 header");
-            delete font;
             return nullptr;
         }
         memcpy(&headerV2, fileData, sizeof(FontHeaderV2));
@@ -299,7 +288,6 @@ BitmapFont* BitmapFont::Load(const char* filePath)
         if (static_cast<size_t>(fileSize) < minSize)
         {
             DEKI_LOG_ERROR("BitmapFont::Load: File too small for v2 glyph data");
-            delete font;
             return nullptr;
         }
 
@@ -314,7 +302,6 @@ BitmapFont* BitmapFont::Load(const char* filePath)
         if (!font->m_Codepoints)
         {
             DEKI_LOG_ERROR("BitmapFont: no room for %u codepoints", static_cast<unsigned>(headerV2.glyphCount));
-            delete font;
             return nullptr;
         }
         memcpy(font->m_Codepoints.Data(), fileData + sizeof(FontHeaderV2), codepointsSize);
@@ -323,7 +310,6 @@ BitmapFont* BitmapFont::Load(const char* filePath)
         if (!font->m_Glyphs)
         {
             DEKI_LOG_ERROR("BitmapFont: no room for %u glyphs", static_cast<unsigned>(headerV2.glyphCount));
-            delete font;
             return nullptr;
         }
         memcpy(font->m_Glyphs.Data(), fileData + sizeof(FontHeaderV2) + codepointsSize, glyphsSize);
@@ -352,7 +338,7 @@ BitmapFont* BitmapFont::Load(const char* filePath)
     DEKI_LOG_INTERNAL("[PERF] BitmapFont::Load: %ums '%s' (%u glyphs, atlas deferred)", tEnd - tStart, filePath,
                       font->m_GlyphCount);
 
-    return font;
+    return font.release();
 }
 
 BitmapFont* BitmapFont::LoadFromFileData(const uint8_t* data, size_t size)
@@ -378,7 +364,7 @@ BitmapFont* BitmapFont::LoadFromFileData(const uint8_t* data, size_t size)
         return nullptr;
     }
 
-    BitmapFont* font = new BitmapFont();
+    auto font = std::make_unique<BitmapFont>();
     const char* atlasRelPath = nullptr;
 
     if (versionLow == 4)
@@ -387,7 +373,6 @@ BitmapFont* BitmapFont::LoadFromFileData(const uint8_t* data, size_t size)
         if (size < sizeof(FontHeaderV4))
         {
             DEKI_LOG_ERROR("BitmapFont::LoadFromFileData: data too small for v4");
-            delete font;
             return nullptr;
         }
         memcpy(&headerV4, data, sizeof(FontHeaderV4));
@@ -399,7 +384,6 @@ BitmapFont* BitmapFont::LoadFromFileData(const uint8_t* data, size_t size)
         if (size < minSize)
         {
             DEKI_LOG_ERROR("BitmapFont::LoadFromFileData: data too small for v4 glyphs");
-            delete font;
             return nullptr;
         }
 
@@ -422,7 +406,6 @@ BitmapFont* BitmapFont::LoadFromFileData(const uint8_t* data, size_t size)
             if (!font->m_Codepoints)
             {
                 DEKI_LOG_ERROR("BitmapFont: no room for %u codepoints", static_cast<unsigned>(headerV4.glyphCount));
-                delete font;
                 return nullptr;
             }
             memcpy(font->m_Codepoints.Data(), data + offset, codepointsSize);
@@ -432,7 +415,6 @@ BitmapFont* BitmapFont::LoadFromFileData(const uint8_t* data, size_t size)
         if (!font->m_Glyphs)
         {
             DEKI_LOG_ERROR("BitmapFont: no room for %u glyphs", static_cast<unsigned>(headerV4.glyphCount));
-            delete font;
             return nullptr;
         }
         memcpy(font->m_Glyphs.Data(), data + offset, glyphsSize);
@@ -445,7 +427,6 @@ BitmapFont* BitmapFont::LoadFromFileData(const uint8_t* data, size_t size)
         if (size < sizeof(FontHeaderV3))
         {
             DEKI_LOG_ERROR("BitmapFont::LoadFromFileData: data too small for v3");
-            delete font;
             return nullptr;
         }
         memcpy(&headerV3, data, sizeof(FontHeaderV3));
@@ -457,7 +438,6 @@ BitmapFont* BitmapFont::LoadFromFileData(const uint8_t* data, size_t size)
         if (size < minSize)
         {
             DEKI_LOG_ERROR("BitmapFont::LoadFromFileData: data too small for v3 glyphs");
-            delete font;
             return nullptr;
         }
 
@@ -477,7 +457,6 @@ BitmapFont* BitmapFont::LoadFromFileData(const uint8_t* data, size_t size)
             if (!font->m_Codepoints)
             {
                 DEKI_LOG_ERROR("BitmapFont: no room for %u codepoints", static_cast<unsigned>(headerV3.glyphCount));
-                delete font;
                 return nullptr;
             }
             memcpy(font->m_Codepoints.Data(), data + offset, codepointsSize);
@@ -487,7 +466,6 @@ BitmapFont* BitmapFont::LoadFromFileData(const uint8_t* data, size_t size)
         if (!font->m_Glyphs)
         {
             DEKI_LOG_ERROR("BitmapFont: no room for %u glyphs", static_cast<unsigned>(headerV3.glyphCount));
-            delete font;
             return nullptr;
         }
         memcpy(font->m_Glyphs.Data(), data + offset, glyphsSize);
@@ -500,7 +478,6 @@ BitmapFont* BitmapFont::LoadFromFileData(const uint8_t* data, size_t size)
         if (header.glyphCount != expectedGlyphCount)
         {
             DEKI_LOG_ERROR("BitmapFont::LoadFromFileData: glyph count mismatch");
-            delete font;
             return nullptr;
         }
 
@@ -509,7 +486,6 @@ BitmapFont* BitmapFont::LoadFromFileData(const uint8_t* data, size_t size)
         if (size < minSize)
         {
             DEKI_LOG_ERROR("BitmapFont::LoadFromFileData: data too small");
-            delete font;
             return nullptr;
         }
 
@@ -524,7 +500,6 @@ BitmapFont* BitmapFont::LoadFromFileData(const uint8_t* data, size_t size)
         if (!font->m_Glyphs)
         {
             DEKI_LOG_ERROR("BitmapFont: no room for %u glyphs", static_cast<unsigned>(header.glyphCount));
-            delete font;
             return nullptr;
         }
         memcpy(font->m_Glyphs.Data(), data + sizeof(FontHeader), glyphsSize);
@@ -536,7 +511,6 @@ BitmapFont* BitmapFont::LoadFromFileData(const uint8_t* data, size_t size)
         if (size < sizeof(FontHeaderV2))
         {
             DEKI_LOG_ERROR("BitmapFont::LoadFromFileData: data too small for v2");
-            delete font;
             return nullptr;
         }
         memcpy(&headerV2, data, sizeof(FontHeaderV2));
@@ -547,7 +521,6 @@ BitmapFont* BitmapFont::LoadFromFileData(const uint8_t* data, size_t size)
         if (size < minSize)
         {
             DEKI_LOG_ERROR("BitmapFont::LoadFromFileData: data too small for v2 glyphs");
-            delete font;
             return nullptr;
         }
 
@@ -562,7 +535,6 @@ BitmapFont* BitmapFont::LoadFromFileData(const uint8_t* data, size_t size)
         if (!font->m_Codepoints)
         {
             DEKI_LOG_ERROR("BitmapFont: no room for %u codepoints", static_cast<unsigned>(headerV2.glyphCount));
-            delete font;
             return nullptr;
         }
         memcpy(font->m_Codepoints.Data(), data + sizeof(FontHeaderV2), codepointsSize);
@@ -571,7 +543,6 @@ BitmapFont* BitmapFont::LoadFromFileData(const uint8_t* data, size_t size)
         if (!font->m_Glyphs)
         {
             DEKI_LOG_ERROR("BitmapFont: no room for %u glyphs", static_cast<unsigned>(headerV2.glyphCount));
-            delete font;
             return nullptr;
         }
         memcpy(font->m_Glyphs.Data(), data + sizeof(FontHeaderV2) + codepointsSize, glyphsSize);
@@ -585,7 +556,7 @@ BitmapFont* BitmapFont::LoadFromFileData(const uint8_t* data, size_t size)
 
     DEKI_LOG_INTERNAL("[PERF] BitmapFont::LoadFromFileData: %u glyphs (from pack, atlas deferred, v%s)",
                       font->m_GlyphCount, font->m_IsSparse ? "2" : "1");
-    return font;
+    return font.release();
 }
 
 BitmapFont* BitmapFont::CreateMonospace(const char* atlasPath, uint8_t glyphWidth, uint8_t glyphHeight,
@@ -604,7 +575,7 @@ BitmapFont* BitmapFont::CreateMonospace(const char* atlasPath, uint8_t glyphWidt
         return nullptr;
     }
 
-    BitmapFont* font = new BitmapFont();
+    auto font = std::make_unique<BitmapFont>();
     font->m_Atlas = atlas;
     font->m_FirstChar = firstChar;
     font->m_LastChar = firstChar + charCount - 1;
@@ -616,7 +587,6 @@ BitmapFont* BitmapFont::CreateMonospace(const char* atlasPath, uint8_t glyphWidt
     if (!font->m_Glyphs)
     {
         DEKI_LOG_ERROR("BitmapFont: no room for %u generated glyphs", static_cast<unsigned>(charCount));
-        delete font;
         return nullptr;
     }
     for (uint8_t i = 0; i < charCount; i++)
@@ -636,7 +606,7 @@ BitmapFont* BitmapFont::CreateMonospace(const char* atlasPath, uint8_t glyphWidt
     DEKI_LOG_INTERNAL("BitmapFont::CreateMonospace: Created font with %u glyphs (%dx%d)", charCount, glyphWidth,
                       glyphHeight);
 
-    return font;
+    return font.release();
 }
 
 BitmapFont* BitmapFont::CreateFromMemory(Deki::Texture2D* atlas, Deki::Buffer<GlyphInfo>&& glyphs, uint8_t firstChar,
@@ -985,13 +955,12 @@ BitmapFont* BitmapFont::AtSize(int32_t pixels) const
 
     const OutlineFontHeader& header = m_Outline->Header();
     const uint32_t count = m_Outline->GlyphCount();
-    BitmapFont* font = new BitmapFont();
+    auto font = std::make_unique<BitmapFont>();
     if (!font->m_Glyphs.Allocate(count, Deki::Memory::External) ||
         !font->m_Drawn.Allocate(count, Deki::Memory::External))
     {
         DEKI_LOG_ERROR("BitmapFont: no room for %u glyphs at %d px", static_cast<unsigned>(count),
                        static_cast<int>(pixels));
-        delete font;
         return nullptr;
     }
     font->m_SizedFrom = m_Outline;
@@ -1079,13 +1048,12 @@ BitmapFont* BitmapFont::AtSize(int32_t pixels) const
     Deki::Buffer<SizedFont> sizes;
     if (!sizes.Allocate(m_Sizes.Count() + 1, Deki::Memory::External))
     {
-        delete font;
         return nullptr;
     }
     std::copy(m_Sizes.begin(), m_Sizes.end(), sizes.begin());
-    sizes[m_Sizes.Count()] = SizedFont{ pixels, font };
+    sizes[m_Sizes.Count()] = SizedFont{ pixels, font.get() };
     m_Sizes = std::move(sizes);
-    return font;
+    return font.release();
 }
 
 bool BitmapFont::DrawGlyph(uint32_t index) const

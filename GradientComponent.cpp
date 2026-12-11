@@ -12,13 +12,10 @@
 #include <deki/providers/Memory.h>
 #include <cmath>
 #include <algorithm>
+#include <numbers>
 
 namespace Deki2D
 {
-
-#ifndef M_PI
-#define M_PI 3.14159265358979323846
-#endif
 
 // How far from 0 an angle's cos or sin may be and still count as 0: float
 // pi/2 and pi are off by under 1e-7.
@@ -273,8 +270,9 @@ DEKI_FAST_ATTR float GradientComponent::CalculateGradientPosition(float normX, f
         {
             float dx = normX - centerX;
             float dy = normY - centerY;
-            float angle_rad = atan2f(dy, dx) + M_PI;  // 0 to 2 pi
-            return angle_rad / (2.0f * M_PI);
+            // 0 to 2 pi.
+            float angle_rad = atan2f(dy, dx) + std::numbers::pi;
+            return angle_rad / (2.0f * std::numbers::pi);
         }
 
         default: return normX;

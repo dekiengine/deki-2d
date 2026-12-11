@@ -86,13 +86,8 @@ void DatePickerComponent::Listen()
         if (roller)
         {
             // Each roller reports here; the date picker owns their callbacks.
-            roller->SetOnSelectionChanged(
-                [this](int32_t index, const std::string& value)
-                {
-                    (void)index;
-                    (void)value;
-                    TakeFromRollers();
-                });
+            roller->SetOnSelectionChanged([this]([[maybe_unused]] int32_t index,
+                                                 [[maybe_unused]] const std::string& value) { TakeFromRollers(); });
             m_Listening = true;
         }
     }
@@ -198,17 +193,15 @@ void DatePickerComponent::FillOptions()
     }
 }
 
-void DatePickerComponent::OnPropertyChanged(const char* propertyName)
+void DatePickerComponent::OnPropertyChanged([[maybe_unused]] const char* propertyName)
 {
-    (void)propertyName;
     ClampDate();
     m_LastLayout = 0;
     SyncParts();
 }
 
-void DatePickerComponent::RuntimeUpdate(float deltaTime)
+void DatePickerComponent::RuntimeUpdate([[maybe_unused]] float deltaTime)
 {
-    (void)deltaTime;
     SyncParts();
 }
 

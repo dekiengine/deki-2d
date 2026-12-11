@@ -52,7 +52,7 @@ inline TextComponent* FindFontedText(Deki::Object* obj, const Deki::Object* skip
 /// has one (first among the part's relatives, then further out), at
 /// `fontSize` pixels.
 inline Deki::Object* TextPart(Deki::Object* owner, const char* name, const Deki::Color& color,
-                              TextAlign align = TextAlign::Center, int32_t fontSize = 16)
+                              TextAlign align = TextAlign::Center, [[maybe_unused]] int32_t fontSize = 16)
 {
     bool created = false;
     Deki::Object* part = FindOrCreate<TextComponent>(owner, name, created);
@@ -76,8 +76,6 @@ inline Deki::Object* TextPart(Deki::Object* owner, const char* name, const Deki:
             break;
         }
     }
-#else
-    (void)fontSize;
 #endif
     return part;
 }

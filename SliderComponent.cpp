@@ -47,10 +47,8 @@ void SliderComponent::Start()
         });
     // Also how a scroll that takes over the drag cancels it.
     collider->onPointerUp.push_back(
-        [this](float x, float y)
+        [this]([[maybe_unused]] float x, [[maybe_unused]] float y)
         {
-            (void)x;
-            (void)y;
             if (m_Dragging)
             {
                 m_Dragging = false;
@@ -137,9 +135,8 @@ void SliderComponent::OnFocusChanged(bool focused)
     WidgetParts::ShowFocus(GetOwner(), focused);
 }
 
-bool SliderComponent::OnFocusKey(uint32_t key, uint32_t character)
+bool SliderComponent::OnFocusKey(uint32_t key, [[maybe_unused]] uint32_t character)
 {
-    (void)character;
     namespace Keys = DekiInput::Keys;
     const bool horizontal = orientation == BarOrientation::Horizontal;
     const uint32_t down = horizontal ? Keys::Left : Keys::Down;

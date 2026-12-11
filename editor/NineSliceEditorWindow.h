@@ -54,7 +54,6 @@ private:
         {
             return top == o.top && right == o.right && bottom == o.bottom && left == o.left;
         }
-        bool operator!=(const Borders& o) const { return !(*this == o); }
     };
 
     // Edge guides plus their intersections (corners drag two borders at once).

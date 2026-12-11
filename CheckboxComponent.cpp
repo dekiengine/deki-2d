@@ -28,18 +28,11 @@ void CheckboxComponent::Start()
     {
         return;
     }
-    collider->onPointerDown.push_back(
-        [this](float x, float y)
-        {
-            (void)x;
-            (void)y;
-            m_Pressed = isEnabled && !FocusSystem::IsInputBlocked(GetOwner());
-        });
+    collider->onPointerDown.push_back([this]([[maybe_unused]] float x, [[maybe_unused]] float y)
+                                      { m_Pressed = isEnabled && !FocusSystem::IsInputBlocked(GetOwner()); });
     collider->onPointerUp.push_back(
-        [this](float x, float y)
+        [this]([[maybe_unused]] float x, [[maybe_unused]] float y)
         {
-            (void)x;
-            (void)y;
             DekiInput::InputCollider* col = inputCollider.Get();
             if (m_Pressed && isEnabled && col && col->IsPointerInside())
             {
@@ -71,16 +64,14 @@ void CheckboxComponent::AddOnToggledCallback(const CheckCallback& callback)
     onToggled.push_back(callback);
 }
 
-void CheckboxComponent::OnPropertyChanged(const char* propertyName)
+void CheckboxComponent::OnPropertyChanged([[maybe_unused]] const char* propertyName)
 {
-    (void)propertyName;
     m_LastLayout = 0;
     SyncParts();
 }
 
-void CheckboxComponent::RuntimeUpdate(float deltaTime)
+void CheckboxComponent::RuntimeUpdate([[maybe_unused]] float deltaTime)
 {
-    (void)deltaTime;
     SyncParts();
 }
 
@@ -90,9 +81,8 @@ void CheckboxComponent::OnFocusChanged(bool focused)
     WidgetParts::ShowFocus(GetOwner(), focused);
 }
 
-bool CheckboxComponent::OnFocusKey(uint32_t key, uint32_t character)
+bool CheckboxComponent::OnFocusKey(uint32_t key, [[maybe_unused]] uint32_t character)
 {
-    (void)character;
     if (key == DekiInput::Keys::Enter || key == DekiInput::Keys::Space)
     {
         Toggle();

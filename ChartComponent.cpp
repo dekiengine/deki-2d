@@ -87,17 +87,15 @@ void ChartComponent::Start()
     SyncParts();
 }
 
-void ChartComponent::OnPropertyChanged(const char* propertyName)
+void ChartComponent::OnPropertyChanged([[maybe_unused]] const char* propertyName)
 {
-    (void)propertyName;
     m_LastGrid = 0;
     m_LastSeries = 0;
     SyncParts();
 }
 
-void ChartComponent::RuntimeUpdate(float deltaTime)
+void ChartComponent::RuntimeUpdate([[maybe_unused]] float deltaTime)
 {
-    (void)deltaTime;
     SyncParts();
 }
 

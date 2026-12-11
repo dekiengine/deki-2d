@@ -98,8 +98,9 @@ std::vector<uint16_t> PixelByPixel(const GradientComponent& g, int32_t outW, int
                 const float t = (p - g.stops[i].position) / (g.stops[i + 1].position - g.stops[i].position);
                 const Deki::Color& a = g.stops[i].color;
                 const Deki::Color& b = g.stops[i + 1].color;
-                return Deki::Color((uint8_t)(a.r + t * (b.r - a.r)), (uint8_t)(a.g + t * (b.g - a.g)),
-                                   (uint8_t)(a.b + t * (b.b - a.b)));
+                return Deki::Color(static_cast<uint8_t>(a.r + t * (b.r - a.r)),
+                                   static_cast<uint8_t>(a.g + t * (b.g - a.g)),
+                                   static_cast<uint8_t>(a.b + t * (b.b - a.b)));
             }
         }
         return Deki::Color(0, 0, 0);
@@ -133,9 +134,9 @@ std::vector<uint16_t> PixelByPixel(const GradientComponent& g, int32_t outW, int
         if (g.tileMode == GradientTileMode::Mirror)
         {
             const int32_t t = i % (tile * 2);
-            return t < tile ? (float)t / tile : 1.0f - (float)(t - tile) / tile;
+            return t < tile ? static_cast<float>(t) / tile : 1.0f - static_cast<float>(t - tile) / tile;
         }
-        return tiled ? (float)(i % tile) / tile : (float)i / full;
+        return tiled ? static_cast<float>(i % tile) / tile : static_cast<float>(i) / full;
     };
     const bool across = g.tileMode == GradientTileMode::Horizontal || g.tileMode == GradientTileMode::Both;
     const bool down = g.tileMode == GradientTileMode::Vertical || g.tileMode == GradientTileMode::Both;

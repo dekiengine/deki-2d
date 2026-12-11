@@ -73,7 +73,7 @@ extern "C"
     /// The editor calls it at startup; the call alone makes the linker keep
     /// the DLL and run its static initializers. Returns the number of
     /// components the package registers.
-    DEKI_2D_API int Deki2DEnsureRegistered(void)
+    DEKI_2D_API int Deki2DEnsureRegistered()
     {
         if (s_Registered)
         {
@@ -153,12 +153,12 @@ extern "C"
 extern "C"
 {
 #ifndef DEKI_PLUGIN_EXPORTS
-    DEKI_PLUGIN_API const char* DekiPluginGetName(void)
+    DEKI_PLUGIN_API const char* DekiPluginGetName()
     {
         return "Deki 2D Package";
     }
 
-    DEKI_PLUGIN_API const char* DekiPluginGetVersion(void)
+    DEKI_PLUGIN_API const char* DekiPluginGetVersion()
     {
 #ifdef DEKI_PACKAGE_VERSION
         return DEKI_PACKAGE_VERSION;
@@ -167,20 +167,20 @@ extern "C"
 #endif
     }
 
-    DEKI_PLUGIN_API int DekiPluginInit(void)
+    DEKI_PLUGIN_API int DekiPluginInit()
     {
         Deki2DInitSystem();
         return 0;
     }
 
-    DEKI_PLUGIN_API void DekiPluginShutdown(void)
+    DEKI_PLUGIN_API void DekiPluginShutdown()
     {
         s_Registered = false;
         Deki2D::StopFontBaker();
         Deki2D::ClearPreviewTextureCache();
     }
 
-    DEKI_PLUGIN_API int DekiPluginGetComponentCount(void)
+    DEKI_PLUGIN_API int DekiPluginGetComponentCount()
     {
         return ::Deki2DGetAutoComponentCount();
     }
@@ -190,7 +190,7 @@ extern "C"
         return ::Deki2DGetAutoComponentMeta(index);
     }
 
-    DEKI_PLUGIN_API void DekiPluginRegisterComponents(void)
+    DEKI_PLUGIN_API void DekiPluginRegisterComponents()
     {
         Deki2DEnsureRegistered();
     }
@@ -199,7 +199,7 @@ extern "C"
 
     // Package-specific API, named so a linked DLL does not clash with other packages
 
-    DEKI_2D_API const char* Deki2DGetName(void)
+    DEKI_2D_API const char* Deki2DGetName()
     {
         return "2D";
     }
@@ -266,7 +266,7 @@ extern "C"
         }
     }
 
-    DEKI_PLUGIN_API void DekiPluginOnPlayModeStop(void)
+    DEKI_PLUGIN_API void DekiPluginOnPlayModeStop()
     {
         // Nothing to reset: Deki2D::AnimationComponent drives itself from Update().
     }
@@ -279,15 +279,13 @@ extern "C"
     /// Compiles the TrueType font at `ttfPath` at `fontSize`. The font's own
     /// .data settings (characters, hinting, oversample, decoration) win over
     /// `firstChar` and `lastChar`, so a build bakes what the editor shows.
-    DEKI_PLUGIN_API void* DekiPluginCompileFont(const char* ttfPath, int fontSize, int firstChar, int lastChar,
-                                                int padding, int maxAtlas)
+    DEKI_PLUGIN_API void* DekiPluginCompileFont(const char* ttfPath, int fontSize, [[maybe_unused]] int firstChar,
+                                                [[maybe_unused]] int lastChar, int padding, int maxAtlas)
     {
         if (!ttfPath)
         {
             return nullptr;
         }
-        (void)firstChar;
-        (void)lastChar;
 
         std::unique_ptr<Deki2D::FontCompiler::CompileResult> result(new Deki2D::FontCompiler::CompileResult());
         Deki2D::FontCompiler::CompileOptions options = Deki2D::LoadFontCompileOptions(ttfPath);

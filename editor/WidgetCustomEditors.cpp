@@ -41,9 +41,8 @@ class WidgetEditor : public CustomEditor
 public:
     bool WantsInspectorOverride(Deki::Component* comp) override { return comp != nullptr; }
 
-    void OnInspectorGUI(Deki::Component* comp) override
+    void OnInspectorGUI([[maybe_unused]] Deki::Component* comp) override
     {
-        (void)comp;
         auto& ui = EditorUI::Get();
         ui.DrawDefaultInspector();
         ui.Hint(PartsHint());
@@ -65,9 +64,8 @@ public:
         return true;
     }
 
-    bool HitTest(Deki::Component* comp, float localX, float localY, float width, float height) override
+    bool HitTest([[maybe_unused]] Deki::Component* comp, float localX, float localY, float width, float height) override
     {
-        (void)comp;
         return localX >= -width * 0.5f && localX <= width * 0.5f && localY >= -height * 0.5f && localY <= height * 0.5f;
     }
 

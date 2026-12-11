@@ -35,9 +35,8 @@ void BarComponent::Start()
     SyncParts();
 }
 
-void BarComponent::OnPropertyChanged(const char* propertyName)
+void BarComponent::OnPropertyChanged([[maybe_unused]] const char* propertyName)
 {
-    (void)propertyName;
     // Edited in the inspector: show the new value at once, no glide.
     m_Shown = GetFraction();
     SyncParts();

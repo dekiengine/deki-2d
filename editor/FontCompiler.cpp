@@ -130,7 +130,6 @@ static void BoxDownsample(const uint8_t* src, int srcW, int srcH, uint8_t* dst, 
         for (int dx = 0; dx < dstW; ++dx)
         {
             int sum = 0;
-            int covered = 0;
             int sy0 = dy * n;
             int sx0 = dx * n;
             for (int ky = 0; ky < n; ++ky)
@@ -148,12 +147,10 @@ static void BoxDownsample(const uint8_t* src, int srcW, int srcH, uint8_t* dst, 
                         break;
                     }
                     sum += src[sy * srcW + sx];
-                    ++covered;
                 }
             }
             // Divide by the full NxN window, so edge cells fade out: missing
             // samples count as 0, which is what a transparent background is.
-            (void)covered;
             dst[dy * dstW + dx] = static_cast<uint8_t>((sum + half) / denom);
         }
     }

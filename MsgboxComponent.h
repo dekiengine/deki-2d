@@ -93,7 +93,7 @@ public:
     // buttons leave (Esc); it never takes the focus itself.
     Deki::Object* GetFocusObject() const override { return GetOwner(); }
     bool CanFocus() const override { return false; }
-    void OnFocusChanged(bool focused) override { (void)focused; }
+    void OnFocusChanged([[maybe_unused]] bool focused) override {}
     bool OnFocusKey(uint32_t key, uint32_t character) override;
 
 private:

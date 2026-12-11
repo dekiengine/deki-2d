@@ -321,8 +321,6 @@ void AnimationComponent::ApplyCurrentFrame()
         return;
     }
 
-    const auto& frameData = seq->frames[currentFrame];
-
     Sprite* sprite = spriteComponent->sprite.Get();
     if (!sprite)
     {
@@ -346,7 +344,6 @@ void AnimationComponent::ApplyCurrentFrame()
     {
         // ResolveFrames already reported the missing frame once; this runs
         // at animation rate, so it stays quiet.
-        (void)frameData;
         return;
     }
 

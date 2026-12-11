@@ -711,9 +711,8 @@ void RollerComponent::UpdateSelection()
     }
 }
 
-void RollerComponent::HandlePointerDown(float x, float y)
+void RollerComponent::HandlePointerDown([[maybe_unused]] float x, float y)
 {
-    (void)x;
     // Behind an open dialog the roller does not move.
     if (FocusSystem::IsInputBlocked(GetOwner()))
     {
@@ -729,9 +728,8 @@ void RollerComponent::HandlePointerDown(float x, float y)
     m_IsSnapping = false;
 }
 
-void RollerComponent::HandlePointerMove(float x, float y)
+void RollerComponent::HandlePointerMove([[maybe_unused]] float x, float y)
 {
-    (void)x;
     if (!m_IsDragging)
     {
         return;
@@ -759,9 +757,8 @@ void RollerComponent::HandlePointerMove(float x, float y)
     }
 }
 
-void RollerComponent::HandlePointerUp(float x, float y)
+void RollerComponent::HandlePointerUp([[maybe_unused]] float x, float y)
 {
-    (void)x;
     if (!m_IsDragging)
     {
         return;
@@ -941,9 +938,8 @@ void RollerComponent::OnFocusChanged(bool focused)
     WidgetParts::ShowFocus(GetOwner(), focused);
 }
 
-bool RollerComponent::OnFocusKey(uint32_t key, uint32_t character)
+bool RollerComponent::OnFocusKey(uint32_t key, [[maybe_unused]] uint32_t character)
 {
-    (void)character;
     if ((key != DekiInput::Keys::Up && key != DekiInput::Keys::Down) || options.empty())
     {
         return false;
@@ -968,10 +964,8 @@ void RollerComponent::RuntimeUpdate(float deltaTime)
     Update(deltaTime);
 }
 
-void RollerComponent::OnPropertyChanged(const char* propertyName)
+void RollerComponent::OnPropertyChanged([[maybe_unused]] const char* propertyName)
 {
-    (void)propertyName;
-
     // Any change can affect the rows' size, colour or text.
     if (GetOwner())
     {

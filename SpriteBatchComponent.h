@@ -62,9 +62,8 @@ public:
                             float& outPivotY, uint8_t& outTintR, uint8_t& outTintG, uint8_t& outTintB,
                             uint8_t& outTintA) override;
     /// The sprite's pixels never change behind it while it is loaded.
-    bool GetPieceVersion(uint32_t index, uint32_t& outVersion) const override
+    bool GetPieceVersion([[maybe_unused]] uint32_t index, uint32_t& outVersion) const override
     {
-        (void)index;
         outVersion = 0;
         return true;
     }

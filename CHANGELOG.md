@@ -8,6 +8,15 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
+## Unreleased
+
+### Changed
+- Code moved off C idioms, with no change in behaviour: `[[maybe_unused]]` in
+  place of `(void)x`, `()` in place of `(void)` in parameter lists, no
+  hand-written `!=` where C++20 makes it from `==`, `std::unique_ptr` in place
+  of `delete` on each error path, named casts in place of C casts,
+  `std::numbers::pi` in place of `M_PI`, unused locals removed.
+
 ## 0.50.0
 
 ### Added

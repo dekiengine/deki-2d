@@ -153,9 +153,8 @@ void MsgboxComponent::ShowBox()
     }
 }
 
-bool MsgboxComponent::OnFocusKey(uint32_t key, uint32_t character)
+bool MsgboxComponent::OnFocusKey(uint32_t key, [[maybe_unused]] uint32_t character)
 {
-    (void)character;
     if (key == DekiInput::Keys::Esc && closeOnEsc && isOpen)
     {
         Close(-1);
@@ -164,16 +163,14 @@ bool MsgboxComponent::OnFocusKey(uint32_t key, uint32_t character)
     return false;
 }
 
-void MsgboxComponent::OnPropertyChanged(const char* propertyName)
+void MsgboxComponent::OnPropertyChanged([[maybe_unused]] const char* propertyName)
 {
-    (void)propertyName;
     m_LastLayout = 0;
     SyncParts();
 }
 
-void MsgboxComponent::RuntimeUpdate(float deltaTime)
+void MsgboxComponent::RuntimeUpdate([[maybe_unused]] float deltaTime)
 {
-    (void)deltaTime;
     SyncParts();
 }
 
@@ -258,8 +255,7 @@ void MsgboxComponent::EnsureParts()
                 shape->color = color;
                 shape->cornerRadius = 0.4f;
             }
-            auto* collider = button->AddComponent<DekiInput::InputCollider>();
-            (void)collider;
+            button->AddComponent<DekiInput::InputCollider>();
             auto* press = button->AddComponent<ButtonComponent>();
             press->inputCollider.Set(button);
         }

@@ -67,19 +67,12 @@ void TextareaComponent::Start()
     {
         return;
     }
-    collider->onPointerDown.push_back(
-        [this](float x, float y)
-        {
-            (void)x;
-            (void)y;
-            m_Pressed = isEnabled && !FocusSystem::IsInputBlocked(GetOwner());
-        });
+    collider->onPointerDown.push_back([this]([[maybe_unused]] float x, [[maybe_unused]] float y)
+                                      { m_Pressed = isEnabled && !FocusSystem::IsInputBlocked(GetOwner()); });
     // The focus is taken on release: a press anywhere first clears it.
     collider->onPointerUp.push_back(
-        [this](float x, float y)
+        [this]([[maybe_unused]] float x, [[maybe_unused]] float y)
         {
-            (void)x;
-            (void)y;
             DekiInput::InputCollider* col = inputCollider.Get();
             if (m_Pressed && col && col->IsPointerInside())
             {
@@ -188,9 +181,8 @@ void TextareaComponent::AddOnSubmitCallback(const std::function<void(const std::
     onSubmit.push_back(callback);
 }
 
-void TextareaComponent::OnPropertyChanged(const char* propertyName)
+void TextareaComponent::OnPropertyChanged([[maybe_unused]] const char* propertyName)
 {
-    (void)propertyName;
     m_LastLayout = 0;
     SyncParts();
 }

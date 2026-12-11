@@ -48,9 +48,8 @@ void ListComponent::Listen()
     }
     m_Listening = true;
     rows->onPointerDown.push_back(
-        [this](float x, float y)
+        [this]([[maybe_unused]] float x, float y)
         {
-            (void)x;
             if (!isEnabled || FocusSystem::IsInputBlocked(GetOwner()))
             {
                 m_PressedItem = -1;
@@ -67,9 +66,8 @@ void ListComponent::Listen()
             }
         });
     rows->onPointerMove.push_back(
-        [this](float x, float y)
+        [this]([[maybe_unused]] float x, float y)
         {
-            (void)x;
             if (m_PressedItem < 0 && !m_Dragged)
             {
                 return;
@@ -86,9 +84,8 @@ void ListComponent::Listen()
             ScrollTo(m_PressScroll + rowsMoved);
         });
     rows->onPointerUp.push_back(
-        [this](float x, float y)
+        [this]([[maybe_unused]] float x, float y)
         {
-            (void)x;
             if (!m_Dragged && m_PressedItem >= 0 && ItemAt(y) == m_PressedItem)
             {
                 Click(m_PressedItem);
@@ -209,16 +206,14 @@ void ListComponent::MoveHighlight(int32_t index)
     SyncParts();
 }
 
-void ListComponent::OnPropertyChanged(const char* propertyName)
+void ListComponent::OnPropertyChanged([[maybe_unused]] const char* propertyName)
 {
-    (void)propertyName;
     m_LastLayout = 0;
     SyncParts();
 }
 
-void ListComponent::RuntimeUpdate(float deltaTime)
+void ListComponent::RuntimeUpdate([[maybe_unused]] float deltaTime)
 {
-    (void)deltaTime;
     SyncParts();
 }
 
@@ -233,9 +228,8 @@ void ListComponent::OnFocusChanged(bool focused)
     }
 }
 
-bool ListComponent::OnFocusKey(uint32_t key, uint32_t character)
+bool ListComponent::OnFocusKey(uint32_t key, [[maybe_unused]] uint32_t character)
 {
-    (void)character;
     namespace Keys = DekiInput::Keys;
     if (key == Keys::Up || key == Keys::Down)
     {

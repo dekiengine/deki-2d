@@ -26,16 +26,14 @@ void LedComponent::SetBrightness(float value)
     brightness = std::clamp(value, 0.0f, 1.0f);
 }
 
-void LedComponent::OnPropertyChanged(const char* propertyName)
+void LedComponent::OnPropertyChanged([[maybe_unused]] const char* propertyName)
 {
-    (void)propertyName;
     m_LastLayout = 0;
     SyncParts();
 }
 
-void LedComponent::RuntimeUpdate(float deltaTime)
+void LedComponent::RuntimeUpdate([[maybe_unused]] float deltaTime)
 {
-    (void)deltaTime;
     SyncParts();
 }
 

@@ -1279,7 +1279,7 @@ extern "C"
         }
     }
 
-    DEKI_PLUGIN_API unsigned int DekiPluginGetImGuiContextSize(void)
+    DEKI_PLUGIN_API unsigned int DekiPluginGetImGuiContextSize()
     {
         return sizeof(ImGuiContext);
     }
