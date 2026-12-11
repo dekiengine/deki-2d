@@ -151,6 +151,9 @@ private:
     uint32_t m_BakeVersion = 0;  // GetContentVersion and Source::revision: QuadBlit::NextRevision() each bake
     uint64_t m_BakeKey = 0;
     bool m_HasBake = false;
+    // What the mask was last baked from, so an arc whose ends turn a little
+    // bakes again only what they turned through (RebakeArcMask).
+    ShapeMaskParams m_BakeParams;
 
     // Makes room for a w x h mask without shrinking. False when there is none.
     bool Reserve(int32_t w, int32_t h);

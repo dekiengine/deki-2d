@@ -58,6 +58,14 @@ float DefaultShapeLineWidth(const ShapeMaskParams& params);
 /// size is not positive.
 bool BakeShapeMask(uint8_t* mask, int32_t w, int32_t h, int32_t stride, const ShapeMaskParams& params);
 
+/// Turns a mask BakeShapeMask made for the round-capped Arc `was` into the
+/// one it makes for `now`, the same arc with its ends turned a little (a dial
+/// moving to a new value), by baking again only what the ends turned through.
+/// Returns false, writing nothing, when that does not apply (another size or
+/// line, an end turned a quarter turn or more, square ends, half a turn
+/// crossed, a full turn): bake the whole mask then.
+bool RebakeArcMask(uint8_t* mask, int32_t w, int32_t h, int32_t stride, const ShapeMaskParams& was,
+                   const ShapeMaskParams& now);
 
 /// One pixel's coverage, 0 to 1, at (x, y) from the shape's centre in
 /// pixels, y up. What BakeShapeMask writes for each pixel centre.

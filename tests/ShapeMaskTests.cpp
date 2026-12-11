@@ -15,6 +15,7 @@
 #include <deki/Object.h>
 
 #include <cmath>
+#include <utility>
 #include <vector>
 
 using namespace Deki2D;
@@ -179,6 +180,95 @@ TEST(ShapeMask, RoundCapsReachPastTheEnds)
 // An arc's mask, which visits only the ring's stretch of each row, holds for
 // every pixel what ShapeCoverage gives there, at odd and even sizes, thin and
 // thick, under and over half a turn, a full turn, round caps or square.
+// A dial moving: each rebake from the value before must leave the mask byte
+// for byte what a whole bake of the new value makes, whichever way the ends
+// turn, and over many steps, as a dragged dial does.
+TEST(ShapeMask, ArcRebakeMatchesAWholeBake)
+{
+    struct Case
+    {
+        int32_t w;
+        int32_t h;
+        float line;
+    };
+    for (const Case c : { Case{ 48, 48, 6.0f }, Case{ 61, 37, 0.0f }, Case{ 120, 120, 14.0f } })
+    {
+        ShapeMaskParams was = Params(ShapeKind::Arc, static_cast<float>(c.w), static_cast<float>(c.h));
+        was.lineWidth = c.line;
+        was.roundCaps = true;
+        was.startAngle = 1.25f * kPi;
+        was.endAngle = 1.4f * kPi;
+        std::vector<uint8_t> mask = Bake(was, c.w, c.h);
+
+        // Up the dial, back down, then both ends turning together.
+        std::vector<std::pair<float, float>> steps;
+        for (int i = 1; i <= 30; ++i)
+        {
+            steps.emplace_back(1.25f * kPi, 1.4f * kPi + 0.05f * static_cast<float>(i));
+        }
+        for (int i = 29; i >= 10; --i)
+        {
+            steps.emplace_back(1.25f * kPi, 1.4f * kPi + 0.05f * static_cast<float>(i) - 0.013f);
+        }
+        for (int i = 1; i <= 10; ++i)
+        {
+            const float turn = 0.07f * static_cast<float>(i);
+            steps.emplace_back(1.25f * kPi + turn, 1.4f * kPi + 0.487f + turn);
+        }
+
+        int rebaked = 0;
+        for (const auto& [start, end] : steps)
+        {
+            ShapeMaskParams now = was;
+            now.startAngle = start;
+            now.endAngle = end;
+            if (RebakeArcMask(mask.data(), c.w, c.h, c.w, was, now))
+            {
+                ++rebaked;
+            }
+            else
+            {
+                mask = Bake(now, c.w, c.h);
+            }
+            const std::vector<uint8_t> whole = Bake(now, c.w, c.h);
+            int differ = 0;
+            for (size_t i = 0; i < whole.size(); ++i)
+            {
+                differ += mask[i] != whole[i] ? 1 : 0;
+            }
+            ASSERT_EQ(differ, 0) << c.w << "x" << c.h << " line " << c.line << ", start " << start << " end "
+                                 << end;
+            was = now;
+        }
+        // Small turns are what it is for: they must not all fall back.
+        EXPECT_GT(rebaked, static_cast<int>(steps.size()) / 2);
+    }
+}
+
+// What it refuses it leaves alone: square ends, and an end turned a quarter
+// turn or more, bake whole.
+TEST(ShapeMask, ArcRebakeRefusesAndWritesNothing)
+{
+    ShapeMaskParams was = Params(ShapeKind::Arc, 40, 40);
+    was.roundCaps = true;
+    was.startAngle = 0.0f;
+    was.endAngle = 1.0f;
+    const std::vector<uint8_t> before = Bake(was, 40, 40);
+
+    ShapeMaskParams far = was;
+    far.endAngle = 1.0f + 0.5f * kPi;
+    std::vector<uint8_t> mask = before;
+    EXPECT_FALSE(RebakeArcMask(mask.data(), 40, 40, 40, was, far));
+    EXPECT_EQ(mask, before);
+
+    ShapeMaskParams square = was;
+    square.roundCaps = false;
+    ShapeMaskParams squareNow = square;
+    squareNow.endAngle = 1.05f;
+    EXPECT_FALSE(RebakeArcMask(mask.data(), 40, 40, 40, square, squareNow));
+    EXPECT_EQ(mask, before);
+}
+
 TEST(ShapeMask, ArcMaskIsCoverageAtEveryPixel)
 {
     struct Case

@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstring>
 
+
 namespace Deki2D
 {
 
@@ -78,6 +79,9 @@ uint8_t* ShapeComponent::BeginCustomMask(int32_t w, int32_t h)
     m_MaskW = w;
     m_MaskH = h;
     m_MaskPPM = 0.0f;
+    // not a baked shape now
+    m_BakeParams = ShapeMaskParams{};
+    m_BakeParams.kind = ShapeKind::Custom;
     std::memset(m_Mask.Data(), 0, static_cast<size_t>(w) * static_cast<size_t>(h));
     m_BakeVersion = QuadBlit::NextRevision();
     return m_Mask.Data();
@@ -173,7 +177,14 @@ bool ShapeComponent::RenderContent(const Deki::Object* owner, QuadBlit::Source& 
                 return false;
             }
             ShapeMaskParams params = MaskParams(bakePPM);
-            BakeShapeMask(m_Mask.Data(), maskW, maskH, maskW, params);
+            // The same mask with an arc's ends turned a little (a dial's value
+            // moving): only what they turned through is baked again.
+            const bool sameMask = m_HasBake && m_MaskPPM == bakePPM && m_MaskW == maskW && m_MaskH == maskH;
+            if (!sameMask || !RebakeArcMask(m_Mask.Data(), maskW, maskH, maskW, m_BakeParams, params))
+            {
+                BakeShapeMask(m_Mask.Data(), maskW, maskH, maskW, params);
+            }
+            m_BakeParams = params;
             m_MaskW = maskW;
             m_MaskH = maskH;
             m_MaskPPM = bakePPM;

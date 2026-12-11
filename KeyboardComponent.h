@@ -28,7 +28,9 @@ enum class KeyboardMode : uint8_t
 {
     Lower = 0,
     Upper = 1,
-    Symbols = 2
+    Symbols = 2,
+    // the symbols the first page has no room for: brackets, _ \ | ~ < > and so on
+    More = 3
 };
 
 /// What a key on the on-screen keyboard does.
@@ -40,7 +42,9 @@ enum class KeyboardAction : uint8_t
     Enter = 3,
     Space = 4,
     Symbols = 5,
-    Letters = 6
+    Letters = 6,
+    // to the second page of symbols
+    More = 7
 };
 
 /// A keyboard on the screen, for boards with a touch screen and no keys of
@@ -68,7 +72,7 @@ public:
     Deki::ObjectRef<TextareaComponent> target;
 
     DEKI_EXPORT
-    DEKI_TOOLTIP("Lower case, upper case, or numbers and symbols.")
+    DEKI_TOOLTIP("Lower case, upper case, numbers and symbols, or more symbols.")
     KeyboardMode mode = KeyboardMode::Lower;
 
     DEKI_EXPORT

@@ -127,10 +127,49 @@ TEST(Keyboard, KeysTypeIntoTheTarget)
     keyboard->PressKey(28);  // 123
     EXPECT_EQ(keyboard->mode, KeyboardMode::Symbols);
     keyboard->PressKey(0);   // 1
-    keyboard->PressKey(27);  // backspace, two keys wide in this layout
+    // backspace
+    keyboard->PressKey(27);
     keyboard->PressKey(26);  // +
     EXPECT_EQ(area->text, "qQ +");
     EXPECT_EQ(TextOf(WidgetParts::Find(keysObj, "Key0")), "1");
+}
+
+TEST(Keyboard, MoreSymbolsTypeTheRestOfAscii)
+{
+    Deki::Object root("Screen");
+    auto* boxObj = new Deki::Object("Box");
+    root.AddChild(boxObj);
+    auto* area = boxObj->AddComponent<TextareaComponent>();
+    area->maxLength = 0;
+    auto* keysObj = new Deki::Object("Keys");
+    root.AddChild(keysObj);
+    auto* keyboard = keysObj->AddComponent<KeyboardComponent>();
+    keyboard->target.Set(boxObj);
+    keyboard->mode = KeyboardMode::Symbols;
+    keyboard->SyncParts();
+
+    EXPECT_STREQ(keyboard->GetKeyLabel(19), "#+=");
+    keyboard->PressKey(19);
+    EXPECT_EQ(keyboard->mode, KeyboardMode::More);
+    EXPECT_EQ(keyboard->GetKeyCount(), 31);
+    // [
+    keyboard->PressKey(0);
+    // _
+    keyboard->PressKey(10);
+    // backslash
+    keyboard->PressKey(11);
+    // <
+    keyboard->PressKey(14);
+    // =
+    keyboard->PressKey(9);
+    EXPECT_EQ(area->text, "[_\\<=");
+    EXPECT_EQ(TextOf(WidgetParts::Find(keysObj, "Key0")), "[");
+    // back to the first page of symbols
+    keyboard->PressKey(19);
+    EXPECT_EQ(keyboard->mode, KeyboardMode::Symbols);
+    // abc
+    keyboard->PressKey(28);
+    EXPECT_EQ(keyboard->mode, KeyboardMode::Lower);
 }
 
 TEST(Keyboard, PointsFindTheirKeys)

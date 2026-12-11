@@ -75,12 +75,35 @@ constexpr KeyDef kSymbols0[] = { { "1", 1, kType }, { "2", 1, kType }, { "3", 1,
 constexpr KeyDef kSymbols1[] = { { "-", 1, kType }, { "/", 1, kType }, { ":", 1, kType },
                                  { ";", 1, kType }, { "(", 1, kType }, { ")", 1, kType },
                                  { "$", 1, kType }, { "&", 1, kType }, { "@", 1, kType } };
-constexpr KeyDef kSymbols2[] = { { "#", 1, kType },  { ".", 1, kType }, { ",", 1, kType },
-                                 { "?", 1, kType },  { "!", 1, kType }, { "'", 1, kType },
-                                 { "\"", 1, kType }, { "+", 1, kType }, { "<", 2, KeyboardAction::Backspace } };
+constexpr KeyDef kSymbols2[] = { { "#+=", 1.5f, KeyboardAction::More },
+                                 { ".", 1, kType },
+                                 { ",", 1, kType },
+                                 { "?", 1, kType },
+                                 { "!", 1, kType },
+                                 { "'", 1, kType },
+                                 { "\"", 1, kType },
+                                 { "+", 1, kType },
+                                 { "<", 1.5f, KeyboardAction::Backspace } };
 constexpr KeyDef kSymbols3[] = { { "abc", 2, KeyboardAction::Letters },
                                  { "", 6, KeyboardAction::Space },
                                  { "OK", 2, KeyboardAction::Enter } };
+// The rest of the printable ASCII, and the pound and yen: what a password
+// or an address may hold that the first page of symbols has no room for.
+constexpr KeyDef kMore0[] = { { "[", 1, kType }, { "]", 1, kType }, { "{", 1, kType }, { "}", 1, kType },
+                              { "#", 1, kType }, { "%", 1, kType }, { "^", 1, kType }, { "*", 1, kType },
+                              { "+", 1, kType }, { "=", 1, kType } };
+constexpr KeyDef kMore1[] = { { "_", 1, kType },  { "\\", 1, kType }, { "|", 1, kType },
+                              { "~", 1, kType },  { "<", 1, kType },   { ">", 1, kType },
+                              { "`", 1, kType },  { "\xC2\xA3", 1, kType }, { "\xC2\xA5", 1, kType } };
+constexpr KeyDef kMore2[] = { { "123", 1.5f, KeyboardAction::Symbols },
+                              { ".", 1, kType },
+                              { ",", 1, kType },
+                              { "?", 1, kType },
+                              { "!", 1, kType },
+                              { "'", 1, kType },
+                              { "\"", 1, kType },
+                              { "/", 1, kType },
+                              { "<", 1.5f, KeyboardAction::Backspace } };
 
 constexpr int32_t kKeyRows = 4;
 constexpr float kRowUnits = 10.0f;
@@ -94,6 +117,9 @@ const KeyRow kUpperRows[kKeyRows] = {
 const KeyRow kSymbolRows[kKeyRows] = {
     { kSymbols0, 10, 0 }, { kSymbols1, 9, 0.5f }, { kSymbols2, 9, 0 }, { kSymbols3, 3, 0 }
 };
+const KeyRow kMoreRows[kKeyRows] = {
+    { kMore0, 10, 0 }, { kMore1, 9, 0.5f }, { kMore2, 9, 0 }, { kSymbols3, 3, 0 }
+};
 
 // The most keys any layout has: one label each.
 constexpr int32_t kMaxKeys = 31;
@@ -104,6 +130,7 @@ const KeyRow* RowsFor(KeyboardMode mode)
     {
         case KeyboardMode::Upper: return kUpperRows;
         case KeyboardMode::Symbols: return kSymbolRows;
+        case KeyboardMode::More: return kMoreRows;
         case KeyboardMode::Lower: break;
     }
     return kLowerRows;
@@ -295,6 +322,7 @@ void KeyboardComponent::PressKey(int32_t index)
             mode = mode == KeyboardMode::Upper ? KeyboardMode::Lower : KeyboardMode::Upper;
             break;
         case KeyboardAction::Symbols: mode = KeyboardMode::Symbols; break;
+        case KeyboardAction::More: mode = KeyboardMode::More; break;
         case KeyboardAction::Letters: mode = KeyboardMode::Lower; break;
     }
     const KeyboardAction action = key->action;

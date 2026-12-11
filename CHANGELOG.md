@@ -10,7 +10,17 @@ alongside one that has them.
 
 ## Unreleased
 
+### Added
+- **More symbols on the on-screen keyboard** (`KeyboardMode::More`): a `#+=`
+  key on the symbols page opens a second page, with `[ ] { } # % ^ * + = _ \ |
+  ~ < >`, the backtick, `£` and `¥`. Any WiFi password can now be typed.
+
 ### Changed
+- The keyboard's symbols page has `#+=` where `#` was (`#` moved to the
+  second page), and its backspace is 1.5 keys wide, as on the letters.
+- **An arc whose ends turn a little bakes only what they turned through**
+  (`RebakeArcMask`): a dial whose value moves no longer bakes its whole mask
+  again each frame. Any other change bakes the mask whole, as before.
 - Code moved off C idioms, with no change in behaviour: `[[maybe_unused]]` in
   place of `(void)x`, `()` in place of `(void)` in parameter lists, no
   hand-written `!=` where C++20 makes it from `==`, `std::unique_ptr` in place
