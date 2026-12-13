@@ -47,7 +47,7 @@ window.addEventListener('load', function () {
 <body>
 <div class="deki-bar">
   <a class="deki-brand" href="https://dekiengine.com/" aria-label="Deki">
-    <!-- The Deki icon and wordmark, as on the site (hugo-dekiengine/layouts/partials/deki-logo.html),
+    <!-- The Deki icon and wordmark, as on the site (deki-web/layouts/partials/deki-logo.html),
          from deki-brand's icon/deki-icon.svg and logo/deki-wordmark-on-dark.svg. It stays still:
          every link here loads a whole page. -->
     <svg class="deki-icon" aria-hidden="true" focusable="false" viewBox="6 4 94 94"><g><path d="M20 16 L44 34 L68 34 L92 16 L92 94 L20 94 Z M14 10 L38 28 L44 34 L20 16 Z M38 28 L62 28 L68 34 L44 34 Z M62 28 L86 10 L92 16 L68 34 Z M92 16 L92 94 L86 88 L86 10 Z M92 94 L20 94 L14 88 L86 88 Z M14 88 L14 10 L20 16 L20 94 Z" fill="#2B85C4" stroke="#2B85C4" stroke-width="6" stroke-linejoin="round"/><path d="M14 10 L38 28 H62 L86 10 V88 H14 Z" fill="#3BC3FF" stroke="#3BC3FF" stroke-width="6" stroke-linejoin="round"/><path d="M26 40 H74 Q78 40 78 44 V72 Q78 76 74 76 H26 Q22 76 22 72 V44 Q22 40 26 40 Z" fill="#0A0B0D"/><path d="M34 48 h8 v16 h-8 Z M58 48 h8 v16 h-8 Z" fill="#3BC3FF" fill-rule="evenodd"/></g></svg>
@@ -83,7 +83,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-2d<span id="projectnumber">&#160;0.50.1</span>
+   <div id="projectname">deki-2d<span id="projectnumber">&#160;0.60.0</span>
    </div>
    <div id="projectbrief">Deki package reference</div>
   </td>
@@ -141,7 +141,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <img src="deki-2d.png" alt=""/>
 </div>
     <p>Sprites, text, animations, gradients, buttons, scrolling</p>
-<p>Repository: <a href="https://github.com/dekiengine/deki-2d">github.com/dekiengine/deki-2d</a> · Latest release: 0.50.0 · Needs engine 0.50.0+ · Requires: <a href="https://dekiengine.github.io/deki-rendering/">deki-rendering</a>, <a href="https://dekiengine.github.io/deki-input/">deki-input</a></p>
+<p>Repository: <a href="https://github.com/dekiengine/deki-2d">github.com/dekiengine/deki-2d</a> · Latest release: 0.60.0 · Needs engine 0.50.0+ · Requires: <a href="https://dekiengine.github.io/deki-rendering/">deki-rendering</a>, <a href="https://dekiengine.github.io/deki-input/">deki-input</a></p>
 <p>Install with <span class="tt">DekiEditor --packages-add deki-2d &lt;project&gt;</span>, or from the Package Manager. The engine's own components and C++ API are in the <a href="https://dekiengine.github.io/docs/">Deki docs</a>.</p>
 <p>Shown in the editor as <b>2D</b>.</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -559,7 +559,7 @@ GradientComponent</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">tileHeight</span>  </td><td class="markdownTableBodyNone">float  </td><td class="markdownTableBodyNone"><span class="tt">0</span>  </td><td class="markdownTableBodyNone">in m  </td><td class="markdownTableBodyNone">Height of one repeat when the tile mode repeats or mirrors.  </td></tr>
 </table>
-<p>Inherits <span class="tt">sortingOrder</span>, <span class="tt">ignoreClip</span>, <span class="tt">pixelSnap</span>, <span class="tt">alphaMode</span> from <a href="https://dekiengine.github.io/docs/engine-core.html#engine-renderercomponent">RendererComponent</a>.</p>
+<p>Inherits <span class="tt">sortingOrder</span>, <span class="tt">ignoreClip</span>, <span class="tt">alphaMode</span> from <a href="https://dekiengine.github.io/docs/engine-core.html#engine-renderercomponent">RendererComponent</a>.</p>
 <h2 class="doxsection"><a class="anchor" id="c-keyboardcomponent"></a>
 KeyboardComponent</h2>
 <p>A keyboard on the screen that types into a text box.</p>
@@ -572,7 +572,7 @@ KeyboardComponent</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">target</span>  </td><td class="markdownTableBodyNone">ObjectRef (TextareaComponent)  </td><td class="markdownTableBodyNone"><span class="tt">0</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">The text box the keys type into.  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">mode</span>  </td><td class="markdownTableBodyNone">enum  </td><td class="markdownTableBodyNone"><span class="tt">"Lower"</span>  </td><td class="markdownTableBodyNone"><span class="tt">Lower</span>, <span class="tt">Upper</span>, <span class="tt">Symbols</span>  </td><td class="markdownTableBodyNone">Lower case, upper case, or numbers and symbols.  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">mode</span>  </td><td class="markdownTableBodyNone">enum  </td><td class="markdownTableBodyNone"><span class="tt">"Lower"</span>  </td><td class="markdownTableBodyNone"><span class="tt">Lower</span>, <span class="tt">Upper</span>, <span class="tt">Symbols</span>, <span class="tt">More</span>  </td><td class="markdownTableBodyNone">Lower case, upper case, numbers and symbols, or more symbols.  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">isEnabled</span>  </td><td class="markdownTableBodyNone">bool  </td><td class="markdownTableBodyNone"><span class="tt">true</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">A disabled keyboard ignores presses.  </td></tr>
 <tr class="markdownTableRowOdd">
@@ -752,7 +752,7 @@ ShapeComponent</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">direction</span>  </td><td class="markdownTableBodyNone">enum  </td><td class="markdownTableBodyNone"><span class="tt">"Down"</span>  </td><td class="markdownTableBodyNone"><span class="tt">Down</span>, <span class="tt">Up</span>, <span class="tt">Left</span>, <span class="tt">Right</span>; shown when <span class="tt">kind</span> allows  </td><td class="markdownTableBodyNone">Which way the triangle points.  </td></tr>
 </table>
-<p>Inherits <span class="tt">sortingOrder</span>, <span class="tt">ignoreClip</span>, <span class="tt">pixelSnap</span>, <span class="tt">alphaMode</span> from <a href="https://dekiengine.github.io/docs/engine-core.html#engine-renderercomponent">RendererComponent</a>.</p>
+<p>Inherits <span class="tt">sortingOrder</span>, <span class="tt">ignoreClip</span>, <span class="tt">alphaMode</span> from <a href="https://dekiengine.github.io/docs/engine-core.html#engine-renderercomponent">RendererComponent</a>.</p>
 <h2 class="doxsection"><a class="anchor" id="c-slidercomponent"></a>
 SliderComponent</h2>
 <p>A bar with a knob to drag or step with the keys: volume, brightness.</p>
@@ -838,7 +838,7 @@ SpriteBatchComponent</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">sprite</span>  </td><td class="markdownTableBodyNone">AssetRef (Sprite)  </td><td class="markdownTableBodyNone"><span class="tt">""</span>  </td><td class="markdownTableBodyNone">The image every piece is cut from, whole or out of a spritesheet.  </td></tr>
 </table>
-<p>Inherits <span class="tt">sortingOrder</span>, <span class="tt">ignoreClip</span>, <span class="tt">pixelSnap</span>, <span class="tt">alphaMode</span> from <a href="https://dekiengine.github.io/docs/engine-core.html#engine-renderercomponent">RendererComponent</a>.</p>
+<p>Inherits <span class="tt">sortingOrder</span>, <span class="tt">ignoreClip</span>, <span class="tt">alphaMode</span> from <a href="https://dekiengine.github.io/docs/engine-core.html#engine-renderercomponent">RendererComponent</a>.</p>
 <h2 class="doxsection"><a class="anchor" id="c-spritecomponent"></a>
 SpriteComponent</h2>
 <p>Draws a sprite, with tint, flip, and tiled or 9-slice modes.</p>
@@ -861,7 +861,7 @@ SpriteComponent</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">height</span>  </td><td class="markdownTableBodyNone">float  </td><td class="markdownTableBodyNone"><span class="tt">0</span>  </td><td class="markdownTableBodyNone">in m; shown when <span class="tt">renderMode</span> allows  </td><td class="markdownTableBodyNone">Drawn size in meters. Left at 0 the sprite's own pixel size is used, converted through the project's pixels-per-meter.  </td></tr>
 </table>
-<p>Inherits <span class="tt">sortingOrder</span>, <span class="tt">ignoreClip</span>, <span class="tt">pixelSnap</span>, <span class="tt">alphaMode</span> from <a href="https://dekiengine.github.io/docs/engine-core.html#engine-renderercomponent">RendererComponent</a>.</p>
+<p>Inherits <span class="tt">sortingOrder</span>, <span class="tt">ignoreClip</span>, <span class="tt">alphaMode</span> from <a href="https://dekiengine.github.io/docs/engine-core.html#engine-renderercomponent">RendererComponent</a>.</p>
 <h2 class="doxsection"><a class="anchor" id="c-switchcomponent"></a>
 SwitchComponent</h2>
 <p>An on/off switch with a sliding knob.</p>
@@ -936,7 +936,7 @@ TextComponent</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">verticalAlign</span>  </td><td class="markdownTableBodyNone">enum  </td><td class="markdownTableBodyNone"><span class="tt">"CapCenter"</span>  </td><td class="markdownTableBodyNone"><span class="tt">Top</span>, <span class="tt">Middle</span>, <span class="tt">Bottom</span>, <span class="tt">CapCenter</span>, <span class="tt">XCenter</span>, <span class="tt">TypoCenter</span>, <span class="tt">Baseline</span>  </td><td class="markdownTableBodyNone">Vertical placement inside the height above. Cap-centre lines up the capital letters, which usually looks centred to the eye; true centre includes descenders.  </td></tr>
 </table>
-<p>Inherits <span class="tt">sortingOrder</span>, <span class="tt">ignoreClip</span>, <span class="tt">pixelSnap</span>, <span class="tt">alphaMode</span> from <a href="https://dekiengine.github.io/docs/engine-core.html#engine-renderercomponent">RendererComponent</a>.</p>
+<p>Inherits <span class="tt">sortingOrder</span>, <span class="tt">ignoreClip</span>, <span class="tt">alphaMode</span> from <a href="https://dekiengine.github.io/docs/engine-core.html#engine-renderercomponent">RendererComponent</a>.</p>
 <h2 class="doxsection"><a class="anchor" id="c-textareacomponent"></a>
 TextareaComponent</h2>
 <p>A box to type text into, from a keyboard or one on screen.</p>
@@ -966,8 +966,23 @@ TextareaComponent</h2>
 <h1 class="doxsection"><a class="anchor" id="changelog"></a>
 Changelog</h1>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.50.0</h2>
+0.60.0</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Added</h2>
+<ul>
+<li><b>More symbols on the on-screen keyboard</b> (<span class="tt">KeyboardMode::More</span>): a <span class="tt">#+=</span> key on the symbols page opens a second page, with <span class="tt">[ ] { } # % ^ * + = _ \ |
+  ~ &lt; &gt;</span>, the backtick, <span class="tt">£</span> and <span class="tt">¥</span>. Any WiFi password can now be typed.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+Changed</h2>
+<ul>
+<li>The keyboard's symbols page has <span class="tt">#+=</span> where <span class="tt">#</span> was (<span class="tt">#</span> moved to the second page), and its backspace is 1.5 keys wide, as on the letters.</li>
+<li><b>An arc whose ends turn a little bakes only what they turned through</b> (<span class="tt">RebakeArcMask</span>): a dial whose value moves no longer bakes its whole mask again each frame. Any other change bakes the mask whole, as before.</li>
+<li>Code moved off C idioms, with no change in behaviour: <span class="tt">[[maybe_unused]]</span> in place of <span class="tt">(void)x</span>, <span class="tt">()</span> in place of <span class="tt">(void)</span> in parameter lists, no hand-written <span class="tt">!=</span> where C++20 makes it from <span class="tt">==</span>, <span class="tt">std::unique_ptr</span> in place of <span class="tt">delete</span> on each error path, named casts in place of C casts, <span class="tt">std::numbers::pi</span> in place of <span class="tt">M_PI</span>, unused locals removed.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
+0.50.0</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
 Added</h2>
 <ul>
 <li><b>FPS Counter</b>: writes the frames a second, the time a frame takes and the longest frame into the Text on its object, twice a second while the game runs. Pin it to a corner with a Screen Anchor.</li>
@@ -976,30 +991,23 @@ Added</h2>
 <li><b>Text at any size.</b> A TrueType font set to <b>Any Size</b> (in its inspector) ships as one file of its letters' outlines (<span class="tt">.dvec</span>, about 16 KB for Inter's ASCII) instead of a bake per size, and a text draws at whatever <span class="tt">fontSize</span> it has, set in the editor or from code (<span class="tt">SetFontSize</span>). Each letter is drawn on the device the first time a text at that size shows it, by our own rasterizer (<span class="tt">OutlineFont.h</span>): each pixel covered by its share of the outline, the x-height fitted to whole pixels so small text stays sharp. <span class="tt">fontSize</span> is now kept on the device too. On a screen that shows the layout bigger (320x240 on 640x480), it is drawn with the screen's own pixels, so it stays sharp instead of being scaled up.</li>
 <li>The on-screen keyboard passes a real keyboard's keys to its text box, so a desktop's or a T-Deck's keys still type while it has the focus.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
 Changed</h2>
 <ul>
 <li><span class="tt">minEngine</span> 0.50.0: uses what is new in engine 0.50.0, so an older editor keeps this package's previous version.</li>
 <li>A one-colour text keeps its bake when only its colour changes: it is tinted as it is drawn.</li>
 <li>An arc's mask (a <span class="tt">ShapeComponent</span> of kind Arc, the rings of <span class="tt">ArcComponent</span>) is baked visiting only the ring's stretch of each row instead of every pixel of its box, and with round caps works out the caps only near them, with the same pixels (checked against <span class="tt">ShapeCoverage</span> at every pixel, for arcs under and over half a turn, full turns and both caps).</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md6"></a>
 Fixed</h2>
 <ul>
 <li>Text could be drawn from freed memory, and came out garbled on a board: <span class="tt">SetText</span>, <span class="tt">SetColor</span> and <span class="tt">SetFont</span> let the text's bake go (even when set to what they already were), but its draw key did not change, so the renderer kept drawing the pixels it held a pointer to instead of asking for the text again. Letting the bake go now gives it a new version, which the key holds; and setting a text, colour or font to what it already is keeps the bake (<span class="tt">DrawKeys.ATextThatLetsItsBakeGoIsAskedForItAgain</span>).</li>
 <li>Text with a character past 127 (the degree sign, accented letters, the pound sign) was centred and right-aligned off to the left with a font of a contiguous range (a TTF baked past 126): <span class="tt">BitmapFont::MeasureWidth</span> read such fonts a byte at a time, so the two bytes of a degree sign in UTF-8 measured as two characters while the text drew one. It now decodes UTF-8 for every font, as <span class="tt">TextComponent</span> lays text out (<span class="tt">DrawKeys.ALatinFontMeasuresUtf8AsItDrawsIt</span>).</li>
 <li>A TrueType font's characters 128 to 255 (a font's Last Character above 126: the degree sign, accented letters, the pound sign) baked as the font's missing-glyph box on Windows, where <span class="tt">char</span> is signed. They now bake as the font's own glyphs. Fonts baked before keep the box until they are baked again (Rebake in the font's Inspector).</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
-0.40.1</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
-Fixed</h2>
-<ul>
-<li>Fonts baked at about 100 px and more draw their letters apart again. The baker could pick an atlas narrower than its widest letter, and letters ran over each other. Fonts are baked again by themselves when the editor opens a project with this version.</li>
-</ul>
 <p>Earlier releases: <a href="https://github.com/dekiengine/deki-2d/blob/master/CHANGELOG.md">CHANGELOG.md</a>.</p>
 <hr  />
-<p>Generated from the package's reflection data (engine 0.50.1). Property names are the keys used in scene files. Renames keep an alias (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">compatibility</a>). </p>
+<p>Generated from the package's reflection data (engine 0.60.0). Property names are the keys used in scene files. Renames keep an alias (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">compatibility</a>). </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
