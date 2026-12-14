@@ -3,6 +3,7 @@
 #include <deki/Engine.h>
 #include <deki/Object.h>
 #include "BitmapFont.h"
+#include "deki-input/DekiInput.h"
 #include "deki-input/InputCollider.h"
 #include "deki-input/Keys.h"
 #include "deki-rendering/Fingerprint.h"
@@ -54,6 +55,11 @@ uint32_t HashText(const std::string& value)
 
 TextareaComponent::~TextareaComponent()
 {
+    // Unregister tells a focused box nothing, so its ask for typed text ends here.
+    if (m_Focused)
+    {
+        DekiInput::DekiInput::WantTextInput(false);
+    }
     FocusSystem::Unregister(this);
 }
 
@@ -206,6 +212,10 @@ void TextareaComponent::RuntimeUpdate(float deltaTime)
 
 void TextareaComponent::OnFocusChanged(bool focused)
 {
+    if (focused != m_Focused)
+    {
+        DekiInput::DekiInput::WantTextInput(focused);
+    }
     m_Focused = focused;
     m_Blink = 0.0f;
     WidgetParts::ShowFocus(GetOwner(), focused);

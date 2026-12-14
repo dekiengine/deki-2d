@@ -8,6 +8,13 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
+## Unreleased
+
+### Changed
+- **A focused text area asks for typed text.** On a desktop, Shift, accented
+  letters and an input method's Japanese, Chinese or Korean now reach it, and
+  not only the bare key.
+
 ## 0.60.0
 
 ### Added

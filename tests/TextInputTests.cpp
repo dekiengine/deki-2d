@@ -12,6 +12,7 @@
 #include "TextComponent.h"
 #include "TextareaComponent.h"
 #include "WidgetParts.h"
+#include "deki-input/DekiInput.h"
 #include "deki-input/InputCollider.h"
 #include "deki-input/InputDispatch.h"
 #include "deki-input/Keys.h"
@@ -72,6 +73,47 @@ TEST(Textarea, TypesWhileFocused)
     FocusSystem::HandleKey(Keys::Enter, 0);
     EXPECT_EQ(submitted, "Hi");
     EXPECT_EQ(area->text, "Hi");  // one line: Enter submits, adds nothing
+    FocusSystem::SetFocus(nullptr);
+}
+
+TEST(Textarea, AsksForTypedTextWhileFocused)
+{
+    // On a desktop the asking turns the system's typing on: capitals, accents
+    // and an input method's Japanese, Chinese or Korean reach the box.
+    Deki::Object root("Name");
+    auto* area = root.AddComponent<TextareaComponent>();
+    area->SyncParts();
+    area->Start();
+    EXPECT_FALSE(DekiInput::DekiInput::WantsTextInput());
+    FocusSystem::SetFocus(area);
+    EXPECT_TRUE(DekiInput::DekiInput::WantsTextInput());
+    FocusSystem::SetFocus(nullptr);
+    EXPECT_FALSE(DekiInput::DekiInput::WantsTextInput());
+
+    // Taken away while focused, it stops asking all the same.
+    {
+        Deki::Object other("Other");
+        auto* gone = other.AddComponent<TextareaComponent>();
+        gone->SyncParts();
+        gone->Start();
+        FocusSystem::SetFocus(gone);
+        EXPECT_TRUE(DekiInput::DekiInput::WantsTextInput());
+    }
+    EXPECT_FALSE(DekiInput::DekiInput::WantsTextInput());
+}
+
+TEST(Textarea, TypesCharactersPastAscii)
+{
+    Deki::Object root("Name");
+    auto* area = root.AddComponent<TextareaComponent>();
+    area->SyncParts();
+    area->Start();
+    FocusSystem::SetFocus(area);
+    // What the desktop sends for an input method's word: no key, a character each.
+    EXPECT_TRUE(FocusSystem::HandleKey(0, 0x65E5));
+    EXPECT_TRUE(FocusSystem::HandleKey(0, 0x672C));
+    EXPECT_TRUE(FocusSystem::HandleKey('n', 0xF1));
+    EXPECT_EQ(area->text, "\xE6\x97\xA5\xE6\x9C\xAC\xC3\xB1");
     FocusSystem::SetFocus(nullptr);
 }
 
