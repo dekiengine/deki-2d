@@ -204,6 +204,71 @@ TEST(Keyboard, KeysTypeIntoTheTarget)
     EXPECT_EQ(TextOf(WidgetParts::Find(keysObj, "Key0")), "1");
 }
 
+TEST(Keyboard, HoldingDeleteKeepsDeleting)
+{
+    Deki::Object root("Screen");
+    auto* boxObj = new Deki::Object("Box");
+    root.AddChild(boxObj);
+    auto* area = boxObj->AddComponent<TextareaComponent>();
+    area->text = "abcdefghijkl";
+    auto* keysObj = new Deki::Object("Keys");
+    root.AddChild(keysObj);
+    auto* collider = keysObj->AddComponent<DekiInput::InputCollider>();
+    collider->width = 10.0f;
+    collider->height = 4.0f;
+    auto* keyboard = keysObj->AddComponent<KeyboardComponent>();
+    keyboard->width = 10.0f;
+    keyboard->height = 4.0f;
+    keyboard->inputCollider.Set(keysObj);
+    keyboard->target.Set(boxObj);
+    keyboard->Start();
+
+    // The delete key, at the end of the third row.
+    const float x = 4.2f;
+    const float y = -0.5f;
+    ASSERT_EQ(keyboard->KeyAt(x, y), 27);
+
+    // A tap deletes one, when it is let go.
+    Tap(collider, x, y);
+    EXPECT_EQ(area->text, "abcdefghijk");
+
+    // Held, nothing until the pause is over, then one after another.
+    collider->ProcessInput(x, y, true, false, false);
+    keyboard->RuntimeUpdate(0.3f);
+    EXPECT_EQ(area->text, "abcdefghijk");
+    keyboard->RuntimeUpdate(0.3f);
+    EXPECT_EQ(area->text, "abcdefghij");
+    for (int i = 0; i < 4; ++i)
+    {
+        keyboard->RuntimeUpdate(0.1f);
+    }
+    EXPECT_EQ(area->text, "abcdef");
+    // A frame of a whole second deletes one, not a word.
+    keyboard->RuntimeUpdate(1.0f);
+    EXPECT_EQ(area->text, "abcde");
+
+    // Off the keys it stops, and back on the key it goes on.
+    collider->ProcessInput(0.0f, 9.0f, false, true, false);
+    keyboard->RuntimeUpdate(1.0f);
+    EXPECT_EQ(area->text, "abcde");
+    collider->ProcessInput(x, y, false, true, false);
+    keyboard->RuntimeUpdate(0.1f);
+    EXPECT_EQ(area->text, "abcd");
+
+    // Letting go deletes no more.
+    collider->ProcessInput(x, y, false, false, true);
+    keyboard->RuntimeUpdate(1.0f);
+    EXPECT_EQ(area->text, "abcd");
+
+    // Other keys do not repeat.
+    collider->ProcessInput(-4.5f, 1.5f, true, false, false);
+    keyboard->RuntimeUpdate(1.0f);
+    keyboard->RuntimeUpdate(1.0f);
+    collider->ProcessInput(-4.5f, 1.5f, false, false, true);
+    EXPECT_EQ(area->text, "abcdq");
+    FocusSystem::SetFocus(nullptr);
+}
+
 TEST(Keyboard, MoreSymbolsTypeTheRestOfAscii)
 {
     Deki::Object root("Screen");

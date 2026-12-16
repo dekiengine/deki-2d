@@ -36,6 +36,11 @@ struct KeyRow
 
 constexpr KeyboardAction kType = KeyboardAction::Type;
 
+// The delete key held down waits this long, then deletes this often, in
+// seconds.
+constexpr float kDeleteRepeatDelay = 0.45f;
+constexpr float kDeleteRepeatEvery = 0.06f;
+
 constexpr KeyDef kLower0[] = { { "q", 1, kType }, { "w", 1, kType }, { "e", 1, kType }, { "r", 1, kType },
                                { "t", 1, kType }, { "y", 1, kType }, { "u", 1, kType }, { "i", 1, kType },
                                { "o", 1, kType }, { "p", 1, kType } };
@@ -336,6 +341,14 @@ void KeyboardComponent::PressKey(int32_t index)
     SyncParts();
 }
 
+void KeyboardComponent::Hold(int32_t index)
+{
+    m_Held = index;
+    m_OnHeld = index >= 0;
+    m_Repeated = false;
+    m_HeldFor = 0.0f;
+}
+
 void KeyboardComponent::Start()
 {
     SyncParts();
@@ -353,7 +366,7 @@ void KeyboardComponent::Start()
             {
                 return;
             }
-            m_Held = KeyAt(x, y);
+            Hold(KeyAt(x, y));
             SyncParts();
         });
     collider->onPointerMove.push_back(
@@ -361,23 +374,30 @@ void KeyboardComponent::Start()
         {
             if (m_Held >= 0)
             {
-                // Sliding off a key onto another moves the press with it.
+                // Sliding off a key onto another moves the press with it, but
+                // not after deleting: the finger that drifts types nothing.
                 const int32_t key = KeyAt(x, y);
-                if (key >= 0 && key != m_Held)
+                if (key >= 0 && key != m_Held && !m_Repeated)
                 {
-                    m_Held = key;
+                    Hold(key);
                     SyncParts();
                 }
+                m_OnHeld = key == m_Held;
             }
         });
     collider->onPointerUp.push_back(
         [this](float x, float y)
         {
             const int32_t key = m_Held;
-            m_Held = -1;
+            const bool repeated = m_Repeated;
+            Hold(-1);
             if (key >= 0 && KeyAt(x, y) == key)
             {
-                PressKey(key);
+                // A held delete key has deleted already.
+                if (!repeated)
+                {
+                    PressKey(key);
+                }
                 // Typed by touch: the box shows its cursor.
                 TextareaComponent* box = target.Get();
                 if (box && !m_Focused)
@@ -398,7 +418,18 @@ void KeyboardComponent::OnPropertyChanged(const char* propertyName)
 
 void KeyboardComponent::RuntimeUpdate(float deltaTime)
 {
-    (void)deltaTime;
+    const KeyDef* held = m_Held >= 0 ? FindKey(mode, m_Held) : nullptr;
+    if (held && held->action == KeyboardAction::Backspace && m_OnHeld)
+    {
+        m_HeldFor += deltaTime;
+        if (m_HeldFor >= kDeleteRepeatDelay)
+        {
+            // One a frame at most, so a slow frame does not delete a word.
+            m_HeldFor = std::min(m_HeldFor - kDeleteRepeatEvery, kDeleteRepeatDelay);
+            m_Repeated = true;
+            PressKey(m_Held);
+        }
+    }
     SyncParts();
 }
 

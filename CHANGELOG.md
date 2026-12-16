@@ -19,6 +19,8 @@ alongside one that has them.
 - **A text area takes pasted text**: Ctrl+V (Cmd+V on a Mac) on a desktop and
   in the editor's Play view. A one-line box leaves line ends out, so a copied
   password with one at its end does not submit the box.
+- **Holding the delete key of the on-screen keyboard keeps deleting**, after a
+  short pause, as on a phone.
 
 ## 0.60.0
 

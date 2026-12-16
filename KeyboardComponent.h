@@ -56,7 +56,7 @@ enum class KeyboardAction : uint8_t
 /// All the key caps are one mask (Caps, and Specials for shift, delete and
 /// the like), so the keyboard draws as two shapes however many keys it has;
 /// each label is a small text, Key0, Key1 and so on; Press marks the key
-/// held or focused.
+/// held or focused. Holding the delete key keeps deleting.
 DEKI_CATEGORY("2D")
 DEKI_DESCRIPTION("A keyboard on the screen that types into a text box.")
 class KeyboardComponent : public Deki::Component, public IFocusable
@@ -142,11 +142,18 @@ private:
     bool m_Focused = false;
     int32_t m_Highlight = -1;  // the key the arrows reached
     int32_t m_Held = -1;       // the key under a pointer that is down
+    // The delete key held: once the pause is over it deletes again and again,
+    // while the pointer stays on it.
+    bool m_OnHeld = false;
+    bool m_Repeated = false;
+    float m_HeldFor = 0.0f;
 
     void EnsureParts();
     void LayoutParts();
     void BakeCaps();
     void PlacePress();
+    // The pointer went down on key `index`, or slid onto it.
+    void Hold(int32_t index);
     // Key `index`'s box, from the keyboard's centre, in meters.
     void KeyBox(int32_t index, float& x, float& y, float& w, float& h) const;
     // The nearest key in the row `rowStep` up (negative) or down from `from`.
