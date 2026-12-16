@@ -248,6 +248,15 @@ bool TextareaComponent::OnFocusKey(uint32_t key, uint32_t character)
     {
         typed = key;
     }
+    if (typed == '\n')
+    {
+        // A line end in pasted text: a one-line box goes on without it.
+        if (!oneLine)
+        {
+            InsertText("\n");
+        }
+        return true;
+    }
     if (typed < 32 || typed == 127)
     {
         return false;  // arrows and the like: they move the focus

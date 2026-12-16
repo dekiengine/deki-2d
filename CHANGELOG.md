@@ -15,6 +15,11 @@ alongside one that has them.
   letters and an input method's Japanese, Chinese or Korean now reach it, and
   not only the bare key.
 
+### Added
+- **A text area takes pasted text**: Ctrl+V (Cmd+V on a Mac) on a desktop and
+  in the editor's Play view. A one-line box leaves line ends out, so a copied
+  password with one at its end does not submit the box.
+
 ## 0.60.0
 
 ### Added

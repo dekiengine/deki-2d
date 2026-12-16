@@ -117,6 +117,34 @@ TEST(Textarea, TypesCharactersPastAscii)
     FocusSystem::SetFocus(nullptr);
 }
 
+TEST(Textarea, TakesPastedLines)
+{
+    // Pasted text comes as characters with no key, line ends among them.
+    const auto paste = [](const char* value)
+    {
+        for (const char* p = value; *p; ++p)
+        {
+            EXPECT_TRUE(FocusSystem::HandleKey(0, static_cast<uint32_t>(*p)));
+        }
+    };
+    Deki::Object root("Password");
+    auto* area = root.AddComponent<TextareaComponent>();
+    area->SyncParts();
+    area->Start();
+    bool submitted = false;
+    area->AddOnSubmitCallback([&](const std::string&) { submitted = true; });
+    FocusSystem::SetFocus(area);
+    paste("Two words\n");
+    EXPECT_EQ(area->text, "Two words");
+    EXPECT_FALSE(submitted);
+
+    area->oneLine = false;
+    area->SetText("");
+    paste("one\ntwo");
+    EXPECT_EQ(area->text, "one\ntwo");
+    FocusSystem::SetFocus(nullptr);
+}
+
 TEST(Textarea, LengthCountsCharacters)
 {
     TextareaComponent area;
