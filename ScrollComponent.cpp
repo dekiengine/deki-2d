@@ -2,6 +2,7 @@
 #include "ScrollBounce.h"
 #include "deki-input/InputCollider.h"
 #include "deki-input/InputDispatch.h"
+#include "deki-rendering/RendererComponent.h"
 #include <deki/Object.h>
 #include <deki/LogSystem.h>
 #include "ClipComponent.h"
@@ -283,7 +284,16 @@ void ScrollComponent::AssignSlots()
         return;
     }
 
+    // Its items are placed a whole number of pixels along, so each looks the
+    // same at every step: on their own, an item's parts would round to a
+    // pixel at different moments and shiver against each other. The position
+    // itself keeps its fractions.
     float scrollPos = m_ScrollOffset;
+    const float pixelsPerMeter = DekiRendering::LastDrawnPixelsPerMeter();
+    if (pixelsPerMeter > 0.0f)
+    {
+        scrollPos = std::round(scrollPos * pixelsPerMeter) / pixelsPerMeter;
+    }
     float vpSize = (direction == ScrollDirection::Vertical) ? GetViewportHeight() : GetViewportWidth();
     float stride = ((m_ItemSize) + (itemSpacing));
     if (stride <= 0.0f)
@@ -301,7 +311,17 @@ void ScrollComponent::AssignSlots()
 
     if (mode == ScrollMode::Template)
     {
-        if (m_SlotObjs.empty() || m_ItemCount <= 0)
+        if (m_ItemCount <= 0)
+        {
+            // The rows of the list it was, or the ones just made, go away
+            for (Deki::Object* slot : m_SlotObjs)
+            {
+                slot->SetActive(false);
+            }
+            std::fill(m_SlotItemIndices.begin(), m_SlotItemIndices.end(), -1);
+            return;
+        }
+        if (m_SlotObjs.empty())
         {
             return;
         }
@@ -316,9 +336,12 @@ void ScrollComponent::AssignSlots()
 
         int32_t totalSlots = static_cast<int32_t>(m_SlotObjs.size());
 
-        for (int32_t s = 0; s < totalSlots; s++)
+        for (int32_t i = 0; i < totalSlots; i++)
         {
-            int32_t itemIndex = firstIndex + s;
+            const int32_t itemIndex = firstIndex + i;
+            // An item keeps its slot while it shows, so a step of the scroll
+            // binds only the items that come in, not every one there is.
+            const int32_t s = itemIndex % totalSlots;
 
             if (itemIndex < 0 || itemIndex >= m_ItemCount)
             {

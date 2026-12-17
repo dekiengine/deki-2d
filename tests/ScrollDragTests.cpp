@@ -18,6 +18,7 @@
 #include "ScrollElement.h"
 #include "deki-input/InputCollider.h"
 #include "deki-input/InputDispatch.h"
+#include "deki-rendering/RendererComponent.h"
 
 #include <deki/Object.h>
 #include <deki/reflection/ComponentFactory.h>
@@ -200,4 +201,81 @@ TEST_F(ScrollDrag, TheSlopBeforeTheDragConfirmsIsNotApplied)
         EXPECT_NEAR(s.ItemPos(), start + along, kTolerance);
         s.Pointer(2.5f * along, false, false, true);
     }
+}
+
+// A list that uses its rows again binds a row only as it comes in. Binding
+// each one at every step cost a frame whenever a row went by.
+TEST_F(ScrollDrag, ARowInViewKeepsItsSlot)
+{
+    Deki::Object root{ "Scroll" };
+    auto* clipObj = new Deki::Object("Clip");
+    root.AddChild(clipObj);
+    auto* clip = clipObj->AddComponent<ClipComponent>();
+    clip->width = kViewport;
+    clip->height = kViewport;
+    for (const char* name : { "Template", "Slot0", "Slot1", "Slot2", "Slot3", "Slot4", "Slot5", "Slot6", "Slot7" })
+    {
+        auto* child = new Deki::Object(name);
+        clipObj->AddChild(child);
+        auto* element = child->AddComponent<ScrollElement>();
+        element->width = kItem;
+        element->height = kItem;
+    }
+    static const Deki::ComponentTypeInfo kScrollInfo =
+        Deki::MakeHandWrittenTypeInfo<ScrollComponent>(/*declaresUpdate=*/true);
+    auto* list = new ScrollComponent();
+    list->SetTypeInfo(&kScrollInfo);
+    Deki::Internal::AttachComponent(root, list);
+    list->mode = ScrollMode::Template;
+    int bound = 0;
+    list->SetOnBindItem([&bound](Deki::Object*, int32_t) { ++bound; });
+    list->SetItemCount(40);
+    const int slots = list->GetSlotCount();
+    ASSERT_GT(slots, 2);
+
+    list->ScrollTo(kItem * 5.0f, false);
+    Deki::Object* row = nullptr;
+    for (int s = 0; s < slots; ++s)
+    {
+        row = list->GetSlotItemIndex(s) == 6 ? list->GetSlotObject(s) : row;
+    }
+    ASSERT_NE(row, nullptr);
+    const float before = row->GetY();
+    bound = 0;
+    list->ScrollTo(kItem * 6.0f, false);
+    EXPECT_EQ(bound, 1);
+    EXPECT_NEAR(row->GetY(), before + kItem, kTolerance);
+
+    // Each item is in one slot, at any place
+    for (int s = 0; s < slots; ++s)
+    {
+        for (int t = s + 1; t < slots; ++t)
+        {
+            EXPECT_NE(list->GetSlotItemIndex(s), list->GetSlotItemIndex(t));
+        }
+    }
+
+    // Once the screen's density is known, rows move by whole pixels: each is
+    // drawn the same at every step. The list's own position keeps its
+    // fractions.
+    DekiRendering::SetCurrentDrawView({ 16.0f, 1024, 600 });
+    const float part = kItem * 6.0f + 0.4f / 16.0f;
+    list->ScrollTo(part, false);
+    EXPECT_FLOAT_EQ(list->GetScrollPosition(), part);
+    EXPECT_FLOAT_EQ(row->GetY(), before + kItem);
+    list->ScrollTo(part + 0.3f / 16.0f, false);
+    EXPECT_FLOAT_EQ(row->GetY(), before + kItem + 1.0f / 16.0f);
+    // So fine that it rounds nothing off, for the tests after this one
+    DekiRendering::SetCurrentDrawView({ 1.0e5f, 1024, 600 });
+    DekiRendering::SetCurrentDrawView({});
+
+    // A list that ends up empty shows none of the rows it had
+    list->SetItemCount(0);
+    for (int t = 0; t < slots; ++t)
+    {
+        EXPECT_FALSE(list->GetSlotObject(t)->IsActive()) << t;
+    }
+    list->SetItemCount(3);
+    list->ScrollTo(0.0f, false);
+    EXPECT_TRUE(list->GetSlotObject(0)->IsActive());
 }

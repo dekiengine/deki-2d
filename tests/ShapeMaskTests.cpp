@@ -120,6 +120,46 @@ TEST(ShapeMask, MirroredHalvesMatchOnOddSizes)
     }
 }
 
+// A rectangle's rows are filled past its corners, not worked out pixel by
+// pixel: the same mask as if they were.
+TEST(ShapeMask, RectangleMaskIsCoverageAtEveryPixel)
+{
+    const float sizes[][2] = { { 60, 24 }, { 61, 25 }, { 40.5f, 17.25f }, { 12, 40 }, { 9, 9 }, { 3, 2 }, { 1, 1 } };
+    for (const auto& size : sizes)
+    {
+        for (float radius : { 0.0f, 0.3f, 1.0f, 4.5f, 8.0f, 100.0f })
+        {
+            for (float line : { 0.0f, 0.5f, 1.0f, 2.5f, 30.0f })
+            {
+                ShapeMaskParams p = Params(ShapeKind::Rectangle, size[0], size[1]);
+                p.cornerRadius = radius;
+                p.lineWidth = line;
+                for (int32_t pad : { 0, 1, 2 })
+                {
+                    const int32_t w = static_cast<int32_t>(std::ceil(size[0])) + pad;
+                    const int32_t h = static_cast<int32_t>(std::ceil(size[1])) + pad;
+                    const auto mask = Bake(p, w, h);
+                    int wrong = 0;
+                    for (int32_t y = 0; y < (h + 1) / 2; ++y)
+                    {
+                        for (int32_t x = 0; x < w; ++x)
+                        {
+                            const int32_t quarter = std::min(x, w - 1 - x);
+                            const float want =
+                                ShapeCoverage(p, static_cast<float>(quarter) + 0.5f - static_cast<float>(w) * 0.5f,
+                                              static_cast<float>(h) * 0.5f - (static_cast<float>(y) + 0.5f));
+                            const int off = At(mask, w, x, y) - static_cast<int>(want * 255.0f + 0.5f);
+                            wrong += off > 1 || off < -1 || At(mask, w, x, h - 1 - y) != At(mask, w, x, y) ? 1 : 0;
+                        }
+                    }
+                    EXPECT_EQ(wrong, 0) << size[0] << "x" << size[1] << " corner " << radius << " line " << line
+                                        << " in " << w << "x" << h;
+                }
+            }
+        }
+    }
+}
+
 TEST(ShapeMask, OutlineHasAClearMiddle)
 {
     ShapeMaskParams p = Params(ShapeKind::Rectangle, 20, 20);
@@ -466,4 +506,54 @@ TEST(ShapeComponent, CustomMaskDrawsWhatCodeWrote)
     EXPECT_EQ(src.height, 4);
     EXPECT_EQ(src.pixels[5], 255);
     EXPECT_FLOAT_EQ(src.pixelsPerMeter, 4.0f);
+}
+
+// A filled shape says where each row of its mask is solid, so the renderer
+// fills it without reading it: every pixel it names is, and none beside it.
+// A line, an arc and a custom mask say nothing.
+TEST(ShapeComponent, SaysWhereItsRowsAreSolid)
+{
+    Deki::Object obj("Shape");
+    auto* shape = obj.AddComponent<ShapeComponent>();
+    QuadBlit::Source src;
+    float px = 0;
+    float py = 0;
+    uint8_t r = 0;
+    uint8_t g = 0;
+    uint8_t b = 0;
+    uint8_t a = 0;
+    for (ShapeKind kind : { ShapeKind::Rectangle, ShapeKind::Ellipse, ShapeKind::Triangle })
+    {
+        for (float corner : { 0.0f, 0.4f, 1.0f })
+        {
+            for (float height : { 2.0f, 3.3f, 0.06f })
+            {
+                shape->kind = kind;
+                shape->width = 4.1f;
+                shape->height = height;
+                shape->cornerRadius = corner;
+                ASSERT_TRUE(shape->RenderContent(&obj, src, px, py, r, g, b, a));
+                ASSERT_NE(src.alphaRowSpans, nullptr);
+                for (int32_t y = 0; y < src.height; ++y)
+                {
+                    const int32_t from = src.alphaRowSpans[y * 2], to = src.alphaRowSpans[y * 2 + 1];
+                    for (int32_t x = 0; x < src.width; ++x)
+                    {
+                        const bool solid = src.pixels[static_cast<size_t>(y) * src.stride + x] == 255;
+                        ASSERT_EQ(solid, x >= from && x < to)
+                            << "kind " << static_cast<int>(kind) << " corner " << corner << " height " << height
+                            << " at " << x << "," << y;
+                    }
+                }
+            }
+        }
+    }
+    shape->kind = ShapeKind::Rectangle;
+    shape->lineWidth = 0.1f;
+    ASSERT_TRUE(shape->RenderContent(&obj, src, px, py, r, g, b, a));
+    EXPECT_EQ(src.alphaRowSpans, nullptr);
+    shape->kind = ShapeKind::Arc;
+    shape->lineWidth = 0.0f;
+    ASSERT_TRUE(shape->RenderContent(&obj, src, px, py, r, g, b, a));
+    EXPECT_EQ(src.alphaRowSpans, nullptr);
 }

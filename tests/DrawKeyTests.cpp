@@ -8,11 +8,14 @@
 #include <Sprite.h>
 #include <ShapeComponent.h>
 #include <TextComponent.h>
+#include <TextScroll.h>
 #include <PixelFormat.h>
 #include <deki/Object.h>
 #include <deki/Scene.h>
+#include <deki/Time.h>
 #include <deki/assets/Texture2D.h>
 #include <deki/providers/Buffer.h>
+#include <deki/providers/ITimeProvider.h>
 #include "deki-rendering/CameraComponent.h"
 #include "deki-rendering/DirtyRegion.h"
 #include "deki-rendering/Standard2DRenderer.h"
@@ -352,4 +355,189 @@ TEST(DrawKeys, AHudRedrawnWithReuseMatchesOneDrawnWhole)
     EXPECT_EQ(frame, reference.Whole()) << "back, and the label red";
     hud.Changes(frame, id++);
     EXPECT_EQ(frame, reference.Whole()) << "one frame on";
+}
+
+namespace
+{
+// A clock a test moves by hand, for as long as it lives.
+class HandClock
+{
+public:
+    HandClock()
+    {
+        auto provider = std::make_unique<Provider>();
+        m_Provider = provider.get();
+        Deki::Time::SetTimeProvider(std::move(provider));
+    }
+    ~HandClock() { Deki::Time::SetTimeProvider(nullptr); }
+    void Pass(uint32_t ms) { m_Provider->now += ms; }
+
+private:
+    struct Provider : Deki::ITimeProvider
+    {
+        uint32_t now = 1000;
+        uint32_t GetTicksMs() const override { return now; }
+    };
+    Provider* m_Provider = nullptr;
+};
+
+// 12 letters of 4 pixels in a box of 32: 18 of its 50 do not fit.
+constexpr const char* kTooLong = "ABCABCABCABC";
+constexpr int kHidden = 48 + 2 - 32;
+}  // namespace
+
+TEST(TextScroll, RestsAtEachEndAndGoesBack)
+{
+    // 20 pixels at 10 a second: two seconds each way
+    EXPECT_EQ(ScrollOffset(0, 20, 10.0f), 0);
+    EXPECT_EQ(ScrollOffset(kScrollRestMs, 20, 10.0f), 0);
+    EXPECT_NEAR(ScrollOffset(kScrollRestMs + 1000, 20, 10.0f), 10, 1);
+    EXPECT_EQ(ScrollOffset(kScrollRestMs + 2001, 20, 10.0f), 20);
+    EXPECT_EQ(ScrollOffset(2 * kScrollRestMs + 2001, 20, 10.0f), 20);
+    EXPECT_NEAR(ScrollOffset(2 * kScrollRestMs + 3001, 20, 10.0f), 10, 1);
+    EXPECT_EQ(ScrollOffset(2 * (kScrollRestMs + 2001), 20, 10.0f), 0) << "and over again";
+    int last = 0;
+    for (uint32_t ms = 0; ms < 20000; ms += 17)
+    {
+        const int at = ScrollOffset(ms, 20, 10.0f);
+        EXPECT_GE(at, 0);
+        EXPECT_LE(at, 20);
+        EXPECT_LE(std::abs(at - last), 1) << "no jump at " << ms;
+        last = at;
+    }
+    EXPECT_EQ(ScrollOffset(5000, 0, 10.0f), 0) << "nothing hidden";
+    EXPECT_EQ(ScrollOffset(5000, 20, 0.0f), 0) << "no speed";
+    EXPECT_LE(ScrollOffset(0xFFFFFFFFu, 20, 1e-6f), 20) << "as good as no speed";
+}
+
+TEST(TextScroll, OneThatFitsDrawsAsItDid)
+{
+    auto font = TinyFont();
+    ASSERT_TRUE(font);
+    HandClock clock;
+    for (const TextAlign align : { TextAlign::Left, TextAlign::Center, TextAlign::Right })
+    {
+        Hud wraps(font.get());
+        Hud scrolls(font.get());
+        wraps.label->align = scrolls.label->align = align;
+        scrolls.label->overflow = TextOverflow::Scroll;
+        scrolls.label->Start();
+        EXPECT_EQ(scrolls.Whole(), wraps.Whole());
+        const uint64_t key = KeyOf(*scrolls.label);
+        clock.Pass(kScrollRestMs + 300);
+        EXPECT_EQ(KeyOf(*scrolls.label), key) << "it never moves";
+    }
+}
+
+TEST(TextScroll, OneTooLongStaysOnItsLineAndScrolls)
+{
+    auto font = TinyFont();
+    ASSERT_TRUE(font);
+    HandClock clock;
+    Hud hud(font.get());
+    hud.label->text = kTooLong;
+    hud.label->overflow = TextOverflow::Scroll;
+    hud.label->align = TextAlign::Right;
+    EXPECT_EQ(hud.label->WrapTextWithFont(font.get()).size(), 1u);
+
+    const std::vector<uint8_t> start = hud.Whole();
+    clock.Pass(kScrollRestMs + 300);
+    EXPECT_EQ(hud.Whole(), start) << "still while it is edited";
+
+    hud.label->Start();
+    EXPECT_EQ(hud.Whole(), start);
+    const uint64_t resting = KeyOf(*hud.label);
+    clock.Pass(kScrollRestMs - 100);
+    EXPECT_EQ(KeyOf(*hud.label), resting) << "no drawing while it rests";
+    clock.Pass(400);
+    EXPECT_NE(KeyOf(*hud.label), resting);
+    EXPECT_NE(hud.Whole(), start);
+
+    // A new text starts at its start.
+    hud.label->SetText("CABCABCABCAB");
+    const std::vector<uint8_t> fresh = hud.Whole();
+    clock.Pass(kScrollRestMs - 100);
+    EXPECT_EQ(hud.Whole(), fresh);
+}
+
+// At its end the last letters sit where right-aligned ones of a text that
+// fits do, two pixels further in, and what is faded is only where there is more.
+TEST(TextScroll, ShowsItsEndAndFadesOnlyWhereThereIsMore)
+{
+    auto font = TinyFont();
+    ASSERT_TRUE(font);
+    HandClock clock;
+    TextComponent t;
+    const Deki::Object owner("Label");
+    t.font = font.get();
+    t.text = kTooLong;
+    t.width = 2.0f;
+    t.height = 0.75f;
+    t.overflow = TextOverflow::Scroll;
+    t.Start();
+
+    QuadBlit::Source source;
+    float pivotX = 0.0f, pivotY = 0.0f;
+    uint8_t r = 0, g = 0, b = 0, a = 0;
+    const auto draw = [&] { return t.RenderContent(&owner, source, pivotX, pivotY, r, g, b, a); };
+    // The strongest pixel in a column
+    const auto column = [&](int x)
+    {
+        // 0 says its rows follow each other
+        const int stride = source.stride != 0 ? source.stride : source.width;
+        int most = 0;
+        for (int y = 0; y < source.height; ++y)
+        {
+            most = std::max<int>(most, source.pixels[y * stride + x]);
+        }
+        return most;
+    };
+    ASSERT_TRUE(draw());
+    EXPECT_EQ(source.width, 32) << "its box, not all of it";
+    EXPECT_EQ(column(0), 255) << "its start is whole";
+    EXPECT_LT(column(30), 90) << "more follows";
+
+    uint32_t version = 0;
+    ASSERT_TRUE(t.GetContentVersion(version));
+    const uint32_t revision = source.revision;
+    EXPECT_EQ(version, revision);
+    ASSERT_TRUE(draw());
+    EXPECT_EQ(source.revision, revision) << "nothing filled while it rests";
+
+    // Font size 16 at 2 a second is 32 pixels a second
+    clock.Pass(kScrollRestMs + kHidden * 1000 / 32 + 10);
+    ASSERT_TRUE(draw());
+    EXPECT_NE(source.revision, revision);
+    ASSERT_TRUE(t.GetContentVersion(version));
+    EXPECT_EQ(version, source.revision);
+    EXPECT_LT(column(2), 90) << "more before";
+    // The last letter ends 3 pixels before the box does: a pixel of its own
+    // advance, and the two kept for a letter that leans
+    EXPECT_EQ(column(28), 255);
+    EXPECT_EQ(column(30), 0);
+}
+
+// Redrawing only what changed gives the picture drawn whole, at every step.
+TEST(TextScroll, RedrawnInPartIsAsDrawnWhole)
+{
+    auto font = TinyFont();
+    ASSERT_TRUE(font);
+    HandClock clock;
+    Hud hud(font.get());
+    Hud whole(font.get());
+    for (Hud* h : { &hud, &whole })
+    {
+        h->label->text = kTooLong;
+        h->label->overflow = TextOverflow::Scroll;
+        h->label->Start();
+    }
+    std::vector<uint8_t> frame = hud.Whole();
+    // Both start at the same time
+    ASSERT_EQ(frame, whole.Whole());
+    for (uint32_t i = 1; i < 120; ++i)
+    {
+        clock.Pass(50);
+        hud.Changes(frame, i);
+        ASSERT_EQ(frame, whole.Whole()) << "step " << i;
+    }
 }

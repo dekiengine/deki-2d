@@ -321,9 +321,10 @@ TEST(OutlineFont, ATextOnABiggerScreenIsDrawnAtItsPixels)
     EXPECT_NEAR(static_cast<double>(source.width) / onePixelWidth, 2.0, 0.2);
     EXPECT_EQ(text->GetTextWidth(), font->AtSize(12)->MeasureWidth("Sharp"));  // measured as laid out
 
-    // Zoomed out past the project's pixels, it stays at Font Size.
-    DekiRendering::SetCurrentDrawView({ ppm * 0.5f, 160, 120 });
+    // On a smaller one too, at the size it shows there.
+    DekiRendering::SetCurrentDrawView({ ppm * 0.625f, 200, 150 });
     ASSERT_TRUE(text->RenderContent(&obj, source, pivotX, pivotY, r, g, b, a));
-    EXPECT_EQ(source.width, onePixelWidth);
+    EXPECT_EQ(source.pixelsPerMeter, ppm * 0.625f);
+    EXPECT_NEAR(static_cast<double>(source.width) / onePixelWidth, 0.625, 0.15);
     DekiRendering::SetCurrentDrawView({});
 }

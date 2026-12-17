@@ -11,11 +11,30 @@ alongside one that has them.
 ## Unreleased
 
 ### Changed
+- **A list moves by whole pixels**, so a row's text, icon and card keep their
+  places against each other while it scrolls.
+- **A rounded card is remade much faster when its size changes**, such as a
+  wide button that gives when pressed: only its corners are worked out.
+- **A filled shape says where it is solid**, so the renderer fills it and
+  skips what is behind it: a list of cards scrolls at a fraction of the cost.
 - **A focused text area asks for typed text.** On a desktop, Shift, accented
   letters and an input method's Japanese, Chinese or Korean now reach it, and
   not only the bare key.
+- **A long list scrolls without a hitch.** A scroll that uses its rows again
+  filled every row in view anew each time one went by; a row in view now keeps
+  its slot, and only the one that comes in is filled.
+- **A list that becomes empty shows no rows.** A scroll that uses its rows
+  again left the last ones on screen.
+- **Text stays sharp on a screen smaller than its layout.** A font kept as
+  outlines is drawn at the size it shows there, as it already was on a bigger
+  one, where it was drawn whole and then shrunk into broken letters.
 
 ### Added
+- **A text too long for its box can scroll by itself.** Set a Text's new
+  **Overflow** to Scroll: the text stays on one line, rests at its start,
+  scrolls to its end and back, and fades where there is more of it. *Scroll
+  Speed* says how fast. One that fits looks as before. Wrap, which starts a new
+  line, stays the default.
 - **A text area takes pasted text**: Ctrl+V (Cmd+V on a Mac) on a desktop and
   in the editor's Play view. A one-line box leaves line ends out, so a copied
   password with one at its end does not submit the box.

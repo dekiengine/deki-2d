@@ -556,16 +556,18 @@ bool BakeShapeMask(uint8_t* mask, int32_t w, int32_t h, int32_t stride, const Sh
     const float halfW = static_cast<float>(w) * 0.5f;
     const float halfH = static_cast<float>(h) * 0.5f;
 
-    // A plain rectangle (square corners, filled): half a pixel inside its
-    // side edge and further in, a row is one value, what its distance from
-    // the top or bottom edge gives. Only the columns before that are worked
-    // out one by one: a bar remade every frame it grows (a selection's
-    // edge) is a few columns and a fill.
+    // A rectangle: past its corner, its side's line and half a pixel, a row
+    // is one value, what its distance from the top or bottom edge gives. Only
+    // the columns before that are worked out one by one: a bar remade every
+    // frame it grows, or a wide button that gives when pressed, is a few
+    // columns and a fill.
     int32_t plainFrom = cols;
-    if (params.kind == ShapeKind::Rectangle && params.cornerRadius <= 0.0f && params.lineWidth <= 0.0f)
+    if (params.kind == ShapeKind::Rectangle)
     {
-        // The first column whose centre is at least half a pixel inside.
-        const float edge = halfW - params.width * 0.5f + 0.5f;
+        const float corner = std::min(params.cornerRadius, std::min(params.width, params.height) * 0.5f);
+        const float inside = std::max(corner, std::max(params.lineWidth, 0.0f) + 0.5f);
+        // The first column whose centre is at least that far inside.
+        const float edge = halfW - params.width * 0.5f + inside;
         plainFrom = std::min(cols, std::max<int32_t>(0, static_cast<int32_t>(std::ceil(edge - 0.5f)) + 1));
     }
 
@@ -577,7 +579,7 @@ bool BakeShapeMask(uint8_t* mask, int32_t w, int32_t h, int32_t stride, const Sh
         {
             const float x = (static_cast<float>(plainFrom) + 0.5f) - halfW;
             std::memset(row + plainFrom, static_cast<uint8_t>(ShapeCoverage(params, x, y) * 255.0f + 0.5f),
-                        static_cast<size_t>(cols - plainFrom));
+                        static_cast<size_t>(w - 2 * plainFrom));
         }
         for (int32_t i = 0; i < std::min(cols, plainFrom); ++i)
         {
@@ -586,7 +588,7 @@ bool BakeShapeMask(uint8_t* mask, int32_t w, int32_t h, int32_t stride, const Sh
         }
         if (mirrored)
         {
-            for (int32_t i = cols; i < w; ++i)
+            for (int32_t i = std::max(cols, w - plainFrom); i < w; ++i)
             {
                 row[i] = row[w - 1 - i];
             }

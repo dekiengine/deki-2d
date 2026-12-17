@@ -34,6 +34,13 @@ enum class TextVerticalAlign : uint8_t
     Baseline = 6     // Baseline sits on the container center line
 };
 
+/// What becomes of a text wider than its box.
+enum class TextOverflow : uint8_t
+{
+    Wrap = 0,   // goes on in a new line, between words
+    Scroll = 1,  // stays on its line and scrolls to its end and back
+};
+
 /// Draws text with a BitmapFont, with colour, alignment and word wrap.
 DEKI_CATEGORY("2D")
 DEKI_DESCRIPTION("Draws text with a bitmap font, alignment and word wrap.")
@@ -48,8 +55,7 @@ public:
     // ========================================================================
 
     DEKI_EXPORT
-    DEKI_TOOLTIP(
-        "The string to draw. Newlines start a new line, and with a width set, lines wrap between words to fit it.")
+    DEKI_TOOLTIP("The string to draw. Newlines start a new line. What a line wider than the box does is Overflow's.")
     std::string text;
 
     // The AssetRef stores the GUID and loads the font.
@@ -157,7 +163,7 @@ public:
     /// Changes whenever the bake of the text is filled again in place.
     bool GetContentVersion(uint32_t& outVersion) const override
     {
-        outVersion = m_BakeVersion;
+        outVersion = m_ScrollHidden > 0 ? m_WindowVersion : m_BakeVersion;
         return true;
     }
 
@@ -234,6 +240,24 @@ public:
                  "looks centred to the eye; true centre includes descenders.")
     TextVerticalAlign verticalAlign = TextVerticalAlign::CapCenter;
 
+    /// What a text wider than its box does. One that scrolls looks as any
+    /// other while it fits. It scrolls while the game runs; the editor shows
+    /// its start.
+    DEKI_EXPORT
+    DEKI_TOOLTIP("What a text wider than its box does. Wrap goes on in a new line between words. Scroll keeps it on "
+                 "one line: it rests at its start, scrolls to its end and back, and fades at the edge where there is "
+                 "more. A text that fits never moves.")
+    TextOverflow overflow = TextOverflow::Wrap;
+
+    DEKI_VISIBLE_WHEN(overflow, Scroll)
+    DEKI_EXPORT
+    DEKI_TOOLTIP("How fast it scrolls, in font sizes a second: 2 moves a text of size 16 by 32 pixels a second.")
+    DEKI_RANGE(0.5, 10)
+    float scrollSpeed = 2.0f;
+
+    // Only the running game calls it: a text scrolls from here on.
+    void Start() override;
+
     // Call when the text, font, colour or size changes.
     void InvalidateRenderCache();
 
@@ -266,6 +290,26 @@ private:
     // colour, which the blit then tints it with; a decorated font's two
     // colours take RGB565A8 (3 bytes).
     bool m_CachedAlphaOnly = false;
+
+    // A text that scrolls is baked whole, this much wider than its box (0 when
+    // it fits), and drawn from m_Window: what shows of it, its ends faded.
+    TextOverflow m_CachedOverflow = TextOverflow::Wrap;
+    int32_t m_ScrollHidden = 0;
+    float m_ScrollPixelsPerSecond = 0.0f;
+    int32_t m_ScrollFade = 0;
+    bool m_Running = false;
+    uint32_t m_ScrollStart = 0;
+    Deki::Buffer<uint8_t> m_Window;
+    uint32_t m_WindowVersion = 0;
+    uint32_t m_WindowOf = 0;  // the bake it was filled from
+    int32_t m_WindowOffset = 0;
+
+    // How far it has scrolled now, in the bake's pixels.
+    int32_t ScrolledNow() const;
+    // Fills m_Window, when that is not what it holds. False without memory.
+    bool FillWindow(int32_t offset);
+    // What to draw of the bake, and the pivot that puts it in its place.
+    bool BakedSource(QuadBlit::Source& outSource, float& outPivotX, float& outPivotY);
 
     // The crop of the bake as a blit source; `bakeWidth` is the whole bake's.
     QuadBlit::Source CroppedSource(int32_t bakeWidth) const;

@@ -143,6 +143,12 @@ private:
     // the front of it, so a shape that changes size every frame does not
     // allocate every frame.
     Deki::Buffer<uint8_t> m_Mask;
+    // Where each row of a filled shape's mask is solid, [start, end) per row
+    // (QuadBlit::Source::alphaRowSpans): drawn without reading the mask, and
+    // what lies behind it is not drawn at all. Not for lines, arcs and
+    // custom masks, whose rows are not one solid run.
+    Deki::Buffer<int16_t> m_SolidRows;
+    bool m_HasSolidRows = false;
     int32_t m_MaskW = 0;
     int32_t m_MaskH = 0;
     // The pixels per meter a shape was baked at, which it is drawn at too.
@@ -157,6 +163,8 @@ private:
 
     // Makes room for a w x h mask without shrinking. False when there is none.
     bool Reserve(int32_t w, int32_t h);
+    // Fills m_SolidRows from the mask just baked.
+    void FindSolidRows();
     uint64_t ComputeBakeKey(int32_t w, int32_t h, float pixelsPerMeter) const;
 };
 

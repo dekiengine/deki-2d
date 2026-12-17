@@ -70,6 +70,37 @@ bool ShapeComponent::Reserve(int32_t w, int32_t h)
     return true;
 }
 
+void ShapeComponent::FindSolidRows()
+{
+    // A filled rectangle, ellipse or triangle is one run a row: what lies
+    // between its first and last solid pixel is solid, and is not read.
+    m_HasSolidRows =
+        (kind == ShapeKind::Rectangle || kind == ShapeKind::Ellipse || kind == ShapeKind::Triangle) && lineWidth <= 0.0f;
+    const size_t need = static_cast<size_t>(m_MaskH) * 2;
+    if (!m_HasSolidRows || ((!m_SolidRows || m_SolidRows.Count() < need) &&
+                            !m_SolidRows.Allocate(need, Deki::Memory::External)))
+    {
+        m_HasSolidRows = false;
+        return;
+    }
+    for (int32_t y = 0; y < m_MaskH; y++)
+    {
+        const uint8_t* row = m_Mask.Data() + static_cast<size_t>(y) * m_MaskW;
+        int32_t start = 0;
+        while (start < m_MaskW && row[start] != 255)
+        {
+            start++;
+        }
+        int32_t end = start < m_MaskW ? m_MaskW : start;
+        while (end > start && row[end - 1] != 255)
+        {
+            end--;
+        }
+        m_SolidRows.Data()[y * 2] = static_cast<int16_t>(end > start ? start : 0);
+        m_SolidRows.Data()[y * 2 + 1] = static_cast<int16_t>(end > start ? end : 0);
+    }
+}
+
 uint8_t* ShapeComponent::BeginCustomMask(int32_t w, int32_t h)
 {
     if (w <= 0 || h <= 0 || !Reserve(w, h))
@@ -79,6 +110,7 @@ uint8_t* ShapeComponent::BeginCustomMask(int32_t w, int32_t h)
     m_MaskW = w;
     m_MaskH = h;
     m_MaskPPM = 0.0f;
+    m_HasSolidRows = false;
     // not a baked shape now
     m_BakeParams = ShapeMaskParams{};
     m_BakeParams.kind = ShapeKind::Custom;
@@ -188,6 +220,7 @@ bool ShapeComponent::RenderContent(const Deki::Object* owner, QuadBlit::Source& 
             m_MaskW = maskW;
             m_MaskH = maskH;
             m_MaskPPM = bakePPM;
+            FindSolidRows();
             m_BakeKey = key;
             m_HasBake = true;
             m_BakeVersion = QuadBlit::NextRevision();
@@ -200,8 +233,8 @@ bool ShapeComponent::RenderContent(const Deki::Object* owner, QuadBlit::Source& 
     }
 
     outSource = QuadBlit::MakeSource(m_Mask.Data(), m_MaskW, m_MaskH, QuadBlit::PixelLayout::Alpha8(),
-                                     false  // ownsPixels: the component keeps its mask
-    );
+                                     false,  // ownsPixels: the component keeps its mask
+                                     m_HasSolidRows ? m_SolidRows.Data() : nullptr);
     outSource.stride = m_MaskW;
     outSource.revision = m_BakeVersion;
     // A baked mask, padding and all, is drawn at the scale it was baked at; a

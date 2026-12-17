@@ -10,6 +10,8 @@
 #include <deki/profiling/Profiler.h>
 #include "Sprite.h"  // for reading chroma-key fields off the font atlas
 #include "TextCrop.h"
+#include "TextScroll.h"
+#include <deki/Time.h>
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -24,8 +26,10 @@ namespace
 {
 
 // How many screen pixels the view draws for each of the project's: 2 for a
-// 320x240 layout shown on a 640x480 screen. Rounded to halves, so a zoom that
-// moves a little does not draw the text again, and kept between 1 and 4.
+// 320x240 layout shown on a 640x480 screen, 0.625 for a 1024x600 one on a
+// 640x480. Rounded to halves above 1 and to 64ths below, where a text has no
+// pixels to spare, so a zoom that moves a little does not draw it again. Kept
+// between an eighth and 4.
 float ViewDensity()
 {
     const float viewPpm = DekiRendering::CurrentDrawView().pixelsPerMeter;
@@ -34,7 +38,17 @@ float ViewDensity()
     {
         return 1.0f;
     }
-    return std::clamp(std::round(viewPpm / ppm * 2.0f) / 2.0f, 1.0f, 4.0f);
+    const float density = viewPpm / ppm;
+    const float steps = density < 1.0f ? 64.0f : 2.0f;
+    return std::clamp(std::round(density * steps) / steps, 0.125f, 4.0f);
+}
+
+// Font Size at that density, in whole pixels. Below 1 it rounds down, so a
+// text that fits its box in the layout still fits it on a smaller screen.
+int32_t DrawnFontSize(int32_t fontSize, float density)
+{
+    const float size = static_cast<float>(fontSize) * density;
+    return static_cast<int32_t>(density < 1.0f ? std::floor(size) : std::round(size));
 }
 
 }  // namespace
@@ -94,6 +108,81 @@ QuadBlit::Source TextComponent::CroppedSource(int32_t bakeWidth) const
     source.stride = bakeWidth * bpp;
     source.revision = m_BakeVersion;
     return source;
+}
+
+void TextComponent::Start()
+{
+    m_Running = true;
+    m_ScrollStart = Deki::Time::GetTime();
+}
+
+int32_t TextComponent::ScrolledNow() const
+{
+    return m_Running ? ScrollOffset(Deki::Time::GetTime() - m_ScrollStart, m_ScrollHidden, m_ScrollPixelsPerSecond) : 0;
+}
+
+bool TextComponent::FillWindow(int32_t offset)
+{
+    if (m_Window && m_WindowOf == m_BakeVersion && m_WindowOffset == offset)
+    {
+        return true;
+    }
+    const int32_t bpp = m_CachedAlphaOnly ? 1 : 3;
+    const int32_t bakeWidth = m_CachedWidth + m_ScrollHidden;
+    const size_t rowBytes = static_cast<size_t>(m_CachedWidth) * bpp;
+    if (!m_Window.Allocate(rowBytes * m_CropHeight, Deki::Memory::External))
+    {
+        return false;
+    }
+    // Faded where there is more of it: as much as is out of view there, so the
+    // fade comes and goes with it instead of at once.
+    const int32_t fadeStart = (std::min)(m_ScrollFade, offset);
+    const int32_t fadeEnd = (std::min)(m_ScrollFade, m_ScrollHidden - offset);
+    for (int32_t y = 0; y < m_CropHeight; ++y)
+    {
+        uint8_t* row = m_Window.Data() + y * rowBytes;
+        std::memcpy(row,
+                    m_CachedBuffer.Data() +
+                        (static_cast<size_t>(m_CropFirstRow + y) * bakeWidth + static_cast<size_t>(offset)) * bpp,
+                    rowBytes);
+        // The alpha byte: the only one, or the third.
+        for (int32_t x = 0; x < fadeStart; ++x)
+        {
+            uint8_t& alpha = row[x * bpp + bpp - 1];
+            alpha = static_cast<uint8_t>(alpha * (x + 1) / (fadeStart + 1));
+        }
+        for (int32_t x = 0; x < fadeEnd; ++x)
+        {
+            uint8_t& alpha = row[(m_CachedWidth - 1 - x) * bpp + bpp - 1];
+            alpha = static_cast<uint8_t>(alpha * (x + 1) / (fadeEnd + 1));
+        }
+    }
+    m_WindowOf = m_BakeVersion;
+    m_WindowOffset = offset;
+    m_WindowVersion = QuadBlit::NextRevision();
+    return true;
+}
+
+bool TextComponent::BakedSource(QuadBlit::Source& outSource, float& outPivotX, float& outPivotY)
+{
+    outPivotY = m_CropPivotY;
+    if (m_ScrollHidden <= 0)
+    {
+        outSource = CroppedSource(m_CachedWidth);
+        outPivotX = m_CropPivotX;
+        return true;
+    }
+    if (!FillWindow(ScrolledNow()))
+    {
+        return false;
+    }
+    outSource = QuadBlit::MakeSource(m_Window.Data(), m_CachedWidth, m_CropHeight,
+                                     m_CachedAlphaOnly ? QuadBlit::PixelLayout::Alpha8()
+                                                       : QuadBlit::PixelLayout::RGB565A8(),
+                                     false);
+    outSource.revision = m_WindowVersion;
+    outPivotX = CropPivot(m_CachedWidth, 0, m_CachedWidth);
+    return true;
 }
 
 void TextComponent::BakeTint(uint8_t& r, uint8_t& g, uint8_t& b, uint8_t& a) const
@@ -235,8 +324,8 @@ std::vector<std::string> TextComponent::WrapTextWithFont(const BitmapFont* fontP
             continue;
         }
 
-        // Whole paragraph fits: no wrapping needed.
-        if (fontPtr->MeasureWidth(para.c_str()) * ps <= widthPx)
+        // Whole paragraph fits, or scrolls: no wrapping needed.
+        if (overflow == TextOverflow::Scroll || fontPtr->MeasureWidth(para.c_str()) * ps <= widthPx)
         {
             result.push_back(para);
             continue;
@@ -397,7 +486,9 @@ void TextComponent::CalculateGlyphLayout(const BitmapFont* fontPtr, std::vector<
 
         // Horizontal alignment, relative to the centre.
         float worldLineX = -containerW * 0.5f;
-        switch (align)
+        // A line that scrolls has its start at the box's, however it is aligned.
+        const bool scrolls = overflow == TextOverflow::Scroll && lineWidth > containerW;
+        switch (scrolls ? TextAlign::Left : align)
         {
             case TextAlign::Center: worldLineX += (containerW - lineWidth) * 0.5f; break;
             case TextAlign::Right: worldLineX += containerW - lineWidth; break;
@@ -439,7 +530,7 @@ bool TextComponent::GetDrawKey(uint64_t& outKey) const
     const float density = fontPtr && fontPtr->IsScalable() ? ViewDensity() : 1.0f;
     if (fontPtr && fontPtr->IsScalable())
     {
-        fontPtr = fontPtr->AtSize(static_cast<int32_t>(std::lround(static_cast<float>(fontSize) * density)));
+        fontPtr = fontPtr->AtSize(DrawnFontSize(fontSize, density));
     }
     if (s_FontResolveCallback || text.empty() || !fontPtr)
     {
@@ -465,6 +556,8 @@ bool TextComponent::GetDrawKey(uint64_t& outKey) const
     f.Add(static_cast<const void*>(fontPtr));
     f.Add(static_cast<const void*>(fontPtr->GetAtlas()));
     f.Add(m_BakeVersion);
+    f.Add(static_cast<uint32_t>(overflow));
+    f.Add(ScrolledNow());
     outKey = f.Value();
     return true;
 }
@@ -504,7 +597,7 @@ bool TextComponent::RenderContent(const Deki::Object* owner, QuadBlit::Source& o
 
     // width/height are world meters; the bake works in pixels. A font kept as
     // outlines is drawn at the screen's own density, so it lands 1:1 instead
-    // of being scaled up: Font Size times the view's pixels for each of the
+    // of being scaled: Font Size times the view's pixels for each of the
     // project's. Its glyphs for this text are drawn before the atlas is read,
     // as drawing them can move it.
     float ppm = Deki::EngineSettings::Global().pixelsPerMeter;
@@ -512,10 +605,13 @@ bool TextComponent::RenderContent(const Deki::Object* owner, QuadBlit::Source& o
     {
         const float density = ViewDensity();
         ppm *= density;
-        fontPtr = fontPtr->AtSize(static_cast<int32_t>(std::lround(static_cast<float>(fontSize) * density)));
+        fontPtr = fontPtr->AtSize(DrawnFontSize(fontSize, density));
     }
-    const int32_t widthPx = static_cast<int32_t>(width * ppm);
-    const int32_t heightPx = static_cast<int32_t>(height * ppm);
+    // At a density that is no whole number the box ends between two pixels: the
+    // bake holds the last one too, or a letter at its edge would lose a column.
+    const float part = ppm == Deki::EngineSettings::Global().pixelsPerMeter ? 0.0f : 0.99f;
+    const int32_t widthPx = static_cast<int32_t>(width * ppm + part);
+    const int32_t heightPx = static_cast<int32_t>(height * ppm + part);
     if (widthPx <= 0 || heightPx <= 0)
     {
         return false;
@@ -541,15 +637,20 @@ bool TextComponent::RenderContent(const Deki::Object* owner, QuadBlit::Source& o
                       m_CachedHeight == heightPx && (m_CachedColor == color || m_CachedAlphaOnly) &&
                       m_CachedDecorationColor == decorationColor && m_CachedAlign == align &&
                       m_CachedVerticalAlign == verticalAlign && m_CachedFont == fontPtr &&
-                      m_CachedPixelScale == pixelScale;
+                      m_CachedPixelScale == pixelScale && m_CachedOverflow == overflow;
+    // In font sizes as they are drawn
+    const float drawnSize =
+        static_cast<float>(fontSize) * ppm / Deki::EngineSettings::Global().pixelsPerMeter;
+    m_ScrollPixelsPerSecond = scrollSpeed * drawnSize;
 
     if (cacheValid)
     {
         m_CachedColor = color;
-        outSource = CroppedSource(widthPx);
+        if (!BakedSource(outSource, outPivotX, outPivotY))
+        {
+            return false;
+        }
         outSource.pixelsPerMeter = ppm;
-        outPivotX = m_CropPivotX;
-        outPivotY = m_CropPivotY;
         BakeTint(outTintR, outTintG, outTintB, outTintA);
         return true;
     }
@@ -558,7 +659,19 @@ bool TextComponent::RenderContent(const Deki::Object* owner, QuadBlit::Source& o
     // decorated font's two colours: RGB565A8, 3 bytes.
     const bool alphaOnly = fontPtr->GetDecorationMode() == FontDecorationMode::None;
     const size_t bpp = alphaOnly ? 1 : 3;
-    size_t bufferSize = widthPx * heightPx * bpp;
+    // A text that scrolls is baked whole: its box, and what does not fit in it.
+    int32_t hidden = 0;
+    if (overflow == TextOverflow::Scroll)
+    {
+        for (const std::string& line : WrapTextWithFont(fontPtr, ppm))
+        {
+            // Two pixels for a last letter that leans out of its own width
+            const int32_t wide = fontPtr->MeasureWidth(line.c_str()) * (std::max)(int32_t{ 1 }, pixelScale);
+            hidden = wide > widthPx ? (std::max)(hidden, wide + 2 - widthPx) : hidden;
+        }
+    }
+    const int32_t bakeWidth = widthPx + hidden;
+    size_t bufferSize = static_cast<size_t>(bakeWidth) * heightPx * bpp;
 
     // Allocate() leaves an unchanged size alone, so reuse costs nothing. The
     // size is the object's pixels times three, which a device may not have
@@ -567,7 +680,7 @@ bool TextComponent::RenderContent(const Deki::Object* owner, QuadBlit::Source& o
     {
         DEKI_LOG_WARNING("TextComponent: no room for a %dx%d text bake (%u bytes); "
                          "not drawing it",
-                         static_cast<int>(widthPx), static_cast<int>(heightPx), static_cast<unsigned>(bufferSize));
+                         static_cast<int>(bakeWidth), static_cast<int>(heightPx), static_cast<unsigned>(bufferSize));
         return false;
     }
     memset(m_CachedBuffer.Data(), 0, bufferSize);  // Clear to transparent
@@ -707,9 +820,9 @@ bool TextComponent::RenderContent(const Deki::Object* owner, QuadBlit::Source& o
             clipTop = -destY;
             destY = 0;
         }
-        if (destX + (clipRight - clipLeft) > widthPx)
+        if (destX + (clipRight - clipLeft) > bakeWidth)
         {
-            clipRight = widthPx - destX + clipLeft;
+            clipRight = bakeWidth - destX + clipLeft;
         }
         if (destY + (clipBottom - clipTop) > heightPx)
         {
@@ -729,7 +842,7 @@ bool TextComponent::RenderContent(const Deki::Object* owner, QuadBlit::Source& o
             int32_t atlasY = srcY + py / ps;
             int32_t bufY = destY + (py - clipTop);
             size_t atlasRow = atlasY * atlasWidth;
-            size_t bufRow = bufY * widthPx;
+            size_t bufRow = bufY * bakeWidth;
 
             for (int32_t px = clipLeft; px < clipRight; px++)
             {
@@ -798,29 +911,38 @@ bool TextComponent::RenderContent(const Deki::Object* owner, QuadBlit::Source& o
     m_CachedFont = fontPtr;
     m_CachedPixelScale = pixelScale;
     m_CachedAlphaOnly = alphaOnly;
+    m_CachedOverflow = overflow;
+    m_ScrollHidden = hidden;
+    // A letter or so, and never so much that a narrow box is all fade
+    m_ScrollFade = (std::min)(static_cast<int32_t>(drawnSize), widthPx / 4);
+    m_ScrollStart = Deki::Time::GetTime();
+    if (hidden == 0)
+    {
+        m_Window.Reset();
+    }
 
     // Crop to the rows and columns that hold a pixel: a line of text in a
     // wide box is mostly empty columns, which every blit would read. Only
     // rows a glyph wrote to can hold one, so only those are scanned.
     int32_t firstRow = heightPx;
     int32_t lastRow = -1;
-    int32_t firstCol = widthPx;
+    int32_t firstCol = bakeWidth;
     int32_t lastCol = -1;
     const int32_t scanEnd = (std::min)(heightPx, touchedLastRow + 1);
     for (int32_t row = (std::max)(int32_t{ 0 }, touchedFirstRow); row < scanEnd; row++)
     {
         // The alpha byte: the only one, or the third.
-        const uint8_t* alphaPtr = m_CachedBuffer.Data() + row * widthPx * bpp + (bpp - 1);
+        const uint8_t* alphaPtr = m_CachedBuffer.Data() + row * bakeWidth * bpp + (bpp - 1);
         int32_t col = 0;
-        while (col < widthPx && alphaPtr[col * bpp] == 0)
+        while (col < bakeWidth && alphaPtr[col * bpp] == 0)
         {
             col++;
         }
-        if (col == widthPx)
+        if (col == bakeWidth)
         {
             continue;
         }
-        int32_t last = widthPx - 1;
+        int32_t last = bakeWidth - 1;
         while (alphaPtr[last * bpp] == 0)
         {
             last--;
@@ -837,7 +959,7 @@ bool TextComponent::RenderContent(const Deki::Object* owner, QuadBlit::Source& o
         firstRow = 0;
         lastRow = heightPx - 1;
         firstCol = 0;
-        lastCol = widthPx - 1;
+        lastCol = bakeWidth - 1;
     }
     else
     {
@@ -846,7 +968,7 @@ bool TextComponent::RenderContent(const Deki::Object* owner, QuadBlit::Source& o
         // that rounding fell on them: the first column grew a pixel and the
         // last lost one.
         firstCol = (std::max)(int32_t{ 0 }, firstCol - 1);
-        lastCol = (std::min)(widthPx - 1, lastCol + 1);
+        lastCol = (std::min)(bakeWidth - 1, lastCol + 1);
     }
 
     m_CropFirstRow = firstRow;
@@ -855,14 +977,15 @@ bool TextComponent::RenderContent(const Deki::Object* owner, QuadBlit::Source& o
     m_CropWidth = lastCol - firstCol + 1;
 
     // Move the pivot so the crop stays where it was in the world.
-    m_CropPivotX = CropPivot(widthPx, m_CropFirstCol, m_CropWidth);
+    m_CropPivotX = CropPivot(bakeWidth, m_CropFirstCol, m_CropWidth);
     m_CropPivotY = CropPivot(heightPx, m_CropFirstRow, m_CropHeight);
 
     // The component keeps the buffer; the caller does not own it.
-    outSource = CroppedSource(widthPx);
+    if (!BakedSource(outSource, outPivotX, outPivotY))
+    {
+        return false;
+    }
     outSource.pixelsPerMeter = ppm;
-    outPivotX = m_CropPivotX;
-    outPivotY = m_CropPivotY;
     BakeTint(outTintR, outTintG, outTintB, outTintA);
     return true;
 }
