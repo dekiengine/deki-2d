@@ -13,7 +13,8 @@ alongside one that has them.
 ### Changed
 - **A focused text area asks for typed text.** On a desktop, Shift, accented
   letters and an input method's Japanese, Chinese or Korean now reach it, and
-  not only the bare key.
+  not only the bare key. Needs `deki-input` 0.60.1, which asks the system for
+  typed text: `minEngine` is 0.60.1.
 
 ## 0.60.0
 
