@@ -84,7 +84,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-2d<span id="projectnumber">&#160;0.60.0</span>
+   <div id="projectname">deki-2d<span id="projectnumber">&#160;0.60.1</span>
    </div>
    <div id="projectbrief">Deki 包参考</div>
   </td>
@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <img src="deki-2d.png" alt=""/>
 </div>
     <p>2D 内容组件：精灵和精灵批处理、文本（BitmapFont + TTF 烘焙）、动画、渐变、按钮、滚动、裁剪和滚轮选择器。</p>
-<p>仓库：<a href="https://github.com/dekiengine/deki-2d">github.com/dekiengine/deki-2d</a> · 最新版本：0.60.0 · 需要引擎 0.50.0 或更高版本 · 依赖：<a href="https://dekiengine.github.io/deki-rendering/zh/">deki-rendering</a>, <a href="https://dekiengine.github.io/deki-input/zh/">deki-input</a></p>
+<p>仓库：<a href="https://github.com/dekiengine/deki-2d">github.com/dekiengine/deki-2d</a> · 最新版本：0.60.1 · 需要引擎 0.60.1 或更高版本 · 依赖：<a href="https://dekiengine.github.io/deki-rendering/zh/">deki-rendering</a>, <a href="https://dekiengine.github.io/deki-input/zh/">deki-input</a></p>
 <p>使用 <span class="tt">DekiEditor --packages-add deki-2d &lt;project&gt;</span> 或通过包管理器安装。引擎自身的组件和 C++ API 见 <a href="https://dekiengine.github.io/docs/zh/">Deki 文档</a>。</p>
 <p>在编辑器中显示为 **2D**。</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -968,48 +968,30 @@ TextareaComponent</h2>
 更新日志</h1>
 <p>更新日志为英文。</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.60.0</h2>
+0.60.1</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Changed</h2>
+<ul>
+<li><b>A focused text area asks for typed text.</b> On a desktop, Shift, accented letters and an input method's Japanese, Chinese or Korean now reach it, and not only the bare key. Needs <span class="tt">deki-input</span> 0.60.1, which asks the system for typed text: <span class="tt">minEngine</span> is 0.60.1.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+0.60.0</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Added</h2>
 <ul>
 <li><b>More symbols on the on-screen keyboard</b> (<span class="tt">KeyboardMode::More</span>): a <span class="tt">#+=</span> key on the symbols page opens a second page, with <span class="tt">[ ] { } # % ^ * + = _ \ |
   ~ &lt; &gt;</span>, the backtick, <span class="tt">£</span> and <span class="tt">¥</span>. Any WiFi password can now be typed.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
 Changed</h2>
 <ul>
 <li>The keyboard's symbols page has <span class="tt">#+=</span> where <span class="tt">#</span> was (<span class="tt">#</span> moved to the second page), and its backspace is 1.5 keys wide, as on the letters.</li>
 <li><b>An arc whose ends turn a little bakes only what they turned through</b> (<span class="tt">RebakeArcMask</span>): a dial whose value moves no longer bakes its whole mask again each frame. Any other change bakes the mask whole, as before.</li>
 <li>Code moved off C idioms, with no change in behaviour: <span class="tt">[[maybe_unused]]</span> in place of <span class="tt">(void)x</span>, <span class="tt">()</span> in place of <span class="tt">(void)</span> in parameter lists, no hand-written <span class="tt">!=</span> where C++20 makes it from <span class="tt">==</span>, <span class="tt">std::unique_ptr</span> in place of <span class="tt">delete</span> on each error path, named casts in place of C casts, <span class="tt">std::numbers::pi</span> in place of <span class="tt">M_PI</span>, unused locals removed.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-0.50.0</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
-Added</h2>
-<ul>
-<li><b>FPS Counter</b>: writes the frames a second, the time a frame takes and the longest frame into the Text on its object, twice a second while the game runs. Pin it to a corner with a Screen Anchor.</li>
-<li>Sprite and Text content scopes are in the Profiler's "rendering" category.</li>
-<li><b>Pictures read while the app runs.</b> <span class="tt">CreateSpriteFromPng</span> makes a sprite from a PNG in memory, such as a picture an app downloaded, shrunk to fit a size you give. The reader (<span class="tt">PngDecoder.h</span>) is our own: it reads row by row and shrinks as it reads, so a large picture never needs its full size in memory. It reads every PNG that is not interlaced (each colour type and bit depth, palettes, transparency) and refuses one it cannot read.</li>
-<li><b>Text at any size.</b> A TrueType font set to <b>Any Size</b> (in its inspector) ships as one file of its letters' outlines (<span class="tt">.dvec</span>, about 16 KB for Inter's ASCII) instead of a bake per size, and a text draws at whatever <span class="tt">fontSize</span> it has, set in the editor or from code (<span class="tt">SetFontSize</span>). Each letter is drawn on the device the first time a text at that size shows it, by our own rasterizer (<span class="tt">OutlineFont.h</span>): each pixel covered by its share of the outline, the x-height fitted to whole pixels so small text stays sharp. <span class="tt">fontSize</span> is now kept on the device too. On a screen that shows the layout bigger (320x240 on 640x480), it is drawn with the screen's own pixels, so it stays sharp instead of being scaled up.</li>
-<li>The on-screen keyboard passes a real keyboard's keys to its text box, so a desktop's or a T-Deck's keys still type while it has the focus.</li>
-</ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
-Changed</h2>
-<ul>
-<li><span class="tt">minEngine</span> 0.50.0: uses what is new in engine 0.50.0, so an older editor keeps this package's previous version.</li>
-<li>A one-colour text keeps its bake when only its colour changes: it is tinted as it is drawn.</li>
-<li>An arc's mask (a <span class="tt">ShapeComponent</span> of kind Arc, the rings of <span class="tt">ArcComponent</span>) is baked visiting only the ring's stretch of each row instead of every pixel of its box, and with round caps works out the caps only near them, with the same pixels (checked against <span class="tt">ShapeCoverage</span> at every pixel, for arcs under and over half a turn, full turns and both caps).</li>
-</ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md6"></a>
-Fixed</h2>
-<ul>
-<li>Text could be drawn from freed memory, and came out garbled on a board: <span class="tt">SetText</span>, <span class="tt">SetColor</span> and <span class="tt">SetFont</span> let the text's bake go (even when set to what they already were), but its draw key did not change, so the renderer kept drawing the pixels it held a pointer to instead of asking for the text again. Letting the bake go now gives it a new version, which the key holds; and setting a text, colour or font to what it already is keeps the bake (<span class="tt">DrawKeys.ATextThatLetsItsBakeGoIsAskedForItAgain</span>).</li>
-<li>Text with a character past 127 (the degree sign, accented letters, the pound sign) was centred and right-aligned off to the left with a font of a contiguous range (a TTF baked past 126): <span class="tt">BitmapFont::MeasureWidth</span> read such fonts a byte at a time, so the two bytes of a degree sign in UTF-8 measured as two characters while the text drew one. It now decodes UTF-8 for every font, as <span class="tt">TextComponent</span> lays text out (<span class="tt">DrawKeys.ALatinFontMeasuresUtf8AsItDrawsIt</span>).</li>
-<li>A TrueType font's characters 128 to 255 (a font's Last Character above 126: the degree sign, accented letters, the pound sign) baked as the font's missing-glyph box on Windows, where <span class="tt">char</span> is signed. They now bake as the font's own glyphs. Fonts baked before keep the box until they are baked again (Rebake in the font's Inspector).</li>
-</ul>
 <p>更早的版本：<a href="https://github.com/dekiengine/deki-2d/blob/master/CHANGELOG.md">CHANGELOG.md</a></p>
 <hr  />
-<p>由包的反射数据生成（引擎 0.60.0）。属性名就是场景文件中使用的键。重命名后会保留别名（<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">兼容性</a>）。 </p>
+<p>由包的反射数据生成（引擎 0.60.1）。属性名就是场景文件中使用的键。重命名后会保留别名（<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">兼容性</a>）。 </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
