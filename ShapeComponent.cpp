@@ -183,6 +183,15 @@ bool ShapeComponent::RenderContent(const Deki::Object* owner, QuadBlit::Source& 
         const float artPPM = Deki::EngineSettings::Global().pixelsPerMeter;
         const DekiRendering::DrawView& view = DekiRendering::CurrentDrawView();
         float bakePPM = view.pixelsPerMeter > 0.0f ? view.pixelsPerMeter : artPPM;
+        // Scaled the same both ways (a button that grows when pressed, a
+        // pulse), at the size it is drawn too: a mask baked unscaled and
+        // stretched by the blit would lose and double rows of its edge.
+        const float scaleX = owner->GetWorldScaleX();
+        const float scaleY = owner->GetWorldScaleY();
+        if (scaleX > 0.0f && std::fabs(scaleX - scaleY) <= scaleX * 1e-4f)
+        {
+            bakePPM *= scaleX;
+        }
         const double viewArea = static_cast<double>(view.width) * view.height;
         const double bakeArea = static_cast<double>(width) * bakePPM * height * bakePPM;
         if (viewArea > 0.0 && bakeArea > viewArea * 2.0)

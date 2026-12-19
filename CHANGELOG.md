@@ -28,6 +28,9 @@ alongside one that has them.
 - **Text stays sharp on a screen smaller than its layout.** A font kept as
   outlines is drawn at the size it shows there, as it already was on a bigger
   one, where it was drawn whole and then shrunk into broken letters.
+- **A shape that is scaled stays smooth.** One grown or shrunk the same both
+  ways, such as a button that bounces, is drawn at the size it shows; its
+  edge was stretched before, and lost or doubled rows.
 
 ### Added
 - **A text too long for its box can scroll by itself.** Set a Text's new
