@@ -571,6 +571,16 @@ bool BakeShapeMask(uint8_t* mask, int32_t w, int32_t h, int32_t stride, const Sh
         plainFrom = std::min(cols, std::max<int32_t>(0, static_cast<int32_t>(std::ceil(edge - 0.5f)) + 1));
     }
 
+    // A filled circle: a pixel half a pixel or more inside its edge is
+    // solid, one as far outside is clear, and which it is shows from its
+    // distance squared. Only the ring between is worked out, a square root
+    // each: a circle remade every frame it grows is mostly the other two.
+    const bool disc = params.kind == ShapeKind::Ellipse && params.lineWidth <= 0.0f &&
+                      std::fabs(params.width * 0.5f - params.height * 0.5f) < 0.001f;
+    const float radius = params.width * 0.5f;
+    const float solidWithin = radius > 0.5f ? (radius - 0.5f) * (radius - 0.5f) : -1.0f;
+    const float clearFrom = (radius + 0.5f) * (radius + 0.5f);
+
     for (int32_t j = 0; j < rows; ++j)
     {
         uint8_t* row = mask + static_cast<size_t>(j) * stride;
@@ -584,6 +594,15 @@ bool BakeShapeMask(uint8_t* mask, int32_t w, int32_t h, int32_t stride, const Sh
         for (int32_t i = 0; i < std::min(cols, plainFrom); ++i)
         {
             const float x = (static_cast<float>(i) + 0.5f) - halfW;
+            if (disc)
+            {
+                const float squared = x * x + y * y;
+                if (squared <= solidWithin || squared >= clearFrom)
+                {
+                    row[i] = squared <= solidWithin ? 255 : 0;
+                    continue;
+                }
+            }
             row[i] = static_cast<uint8_t>(ShapeCoverage(params, x, y) * 255.0f + 0.5f);
         }
         if (mirrored)

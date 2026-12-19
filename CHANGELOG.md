@@ -11,6 +11,8 @@ alongside one that has them.
 ## Unreleased
 
 ### Changed
+- A filled circle's mask is made faster: only its ring is worked out pixel
+  by pixel.
 - **A list moves by whole pixels**, so a row's text, icon and card keep their
   places against each other while it scrolls.
 - **A rounded card is remade much faster when its size changes**, such as a

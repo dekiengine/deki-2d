@@ -346,6 +346,32 @@ TEST(ShapeMask, ArcMaskIsCoverageAtEveryPixel)
     }
 }
 
+TEST(ShapeMask, ACircleIsCoverageAtEveryPixel)
+{
+    // A filled circle of any size, in a mask of any size around it (a shape
+    // that grows is baked at each size in a mask of whole pixels): what is
+    // decided without working out a pixel's distance is what that gives.
+    for (int step = 0; step <= 400; ++step)
+    {
+        const float size = 0.4f + static_cast<float>(step) * 0.173f;
+        const int32_t w = static_cast<int32_t>(size) + 4 + (step & 1);
+        const ShapeMaskParams p = Params(ShapeKind::Ellipse, size, size);
+        const auto mask = Bake(p, w, w);
+        const float half = w * 0.5f;
+        int wrong = 0;
+        for (int32_t y = 0; y < w; ++y)
+        {
+            for (int32_t x = 0; x < w; ++x)
+            {
+                const float cover = ShapeCoverage(p, (x + 0.5f) - half, half - (y + 0.5f));
+                const auto want = static_cast<uint8_t>(cover * 255.0f + 0.5f);
+                wrong += At(mask, w, x, y) != want ? 1 : 0;
+            }
+        }
+        EXPECT_EQ(wrong, 0) << "a circle " << size << " across in " << w << "x" << w;
+    }
+}
+
 TEST(ShapeMask, TrianglePointsTheWayAsked)
 {
     ShapeMaskParams p = Params(ShapeKind::Triangle, 20, 10);
