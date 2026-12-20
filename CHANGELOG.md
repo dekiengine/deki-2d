@@ -19,9 +19,6 @@ alongside one that has them.
   wide button that gives when pressed: only its corners are worked out.
 - **A filled shape says where it is solid**, so the renderer fills it and
   skips what is behind it: a list of cards scrolls at a fraction of the cost.
-- **A focused text area asks for typed text.** On a desktop, Shift, accented
-  letters and an input method's Japanese, Chinese or Korean now reach it, and
-  not only the bare key.
 - **A long list scrolls without a hitch.** A scroll that uses its rows again
   filled every row in view anew each time one went by; a row in view now keeps
   its slot, and only the one that comes in is filled.
@@ -45,6 +42,14 @@ alongside one that has them.
   password with one at its end does not submit the box.
 - **Holding the delete key of the on-screen keyboard keeps deleting**, after a
   short pause, as on a phone.
+
+## 0.60.1
+
+### Changed
+- **A focused text area asks for typed text.** On a desktop, Shift, accented
+  letters and an input method's Japanese, Chinese or Korean now reach it, and
+  not only the bare key. Needs `deki-input` 0.60.1, which asks the system for
+  typed text: `minEngine` is 0.60.1.
 
 ## 0.60.0
 
