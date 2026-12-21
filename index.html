@@ -83,7 +83,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-2d<span id="projectnumber">&#160;0.60.1</span>
+   <div id="projectname">deki-2d<span id="projectnumber">&#160;0.70.0</span>
    </div>
    <div id="projectbrief">Deki package reference</div>
   </td>
@@ -141,7 +141,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <img src="deki-2d.png" alt=""/>
 </div>
     <p>Sprites, text, animations, gradients, buttons, scrolling</p>
-<p>Repository: <a href="https://github.com/dekiengine/deki-2d">github.com/dekiengine/deki-2d</a> · Latest release: 0.60.1 · Needs engine 0.60.1+ · Requires: <a href="https://dekiengine.github.io/deki-rendering/">deki-rendering</a>, <a href="https://dekiengine.github.io/deki-input/">deki-input</a></p>
+<p>Repository: <a href="https://github.com/dekiengine/deki-2d">github.com/dekiengine/deki-2d</a> · Latest release: 0.70.0 · Needs engine 0.70.0+ · Requires: <a href="https://dekiengine.github.io/deki-rendering/">deki-rendering</a>, <a href="https://dekiengine.github.io/deki-input/">deki-input</a></p>
 <p>Install with <span class="tt">DekiEditor --packages-add deki-2d &lt;project&gt;</span>, or from the Package Manager. The engine's own components and C++ API are in the <a href="https://dekiengine.github.io/docs/">Deki docs</a>.</p>
 <p>Shown in the editor as <b>2D</b>.</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -966,30 +966,36 @@ TextareaComponent</h2>
 <h1 class="doxsection"><a class="anchor" id="changelog"></a>
 Changelog</h1>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.60.1</h2>
+0.70.0</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Changed</h2>
+<ul>
+<li>A filled circle's mask is made faster: only its ring is worked out pixel by pixel.</li>
+<li><b>A list moves by whole pixels</b>, so a row's text, icon and card keep their places against each other while it scrolls.</li>
+<li><b>A rounded card is remade much faster when its size changes</b>, such as a wide button that gives when pressed: only its corners are worked out.</li>
+<li><b>A filled shape says where it is solid</b>, so the renderer fills it and skips what is behind it: a list of cards scrolls at a fraction of the cost.</li>
+<li><b>A long list scrolls without a hitch.</b> A scroll that uses its rows again filled every row in view anew each time one went by; a row in view now keeps its slot, and only the one that comes in is filled.</li>
+<li><b>A list that becomes empty shows no rows.</b> A scroll that uses its rows again left the last ones on screen.</li>
+<li><b>Text stays sharp on a screen smaller than its layout.</b> A font kept as outlines is drawn at the size it shows there, as it already was on a bigger one, where it was drawn whole and then shrunk into broken letters.</li>
+<li><b>A shape that is scaled stays smooth.</b> One grown or shrunk the same both ways, such as a button that bounces, is drawn at the size it shows; its edge was stretched before, and lost or doubled rows.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+Added</h2>
+<ul>
+<li><b>A text too long for its box can scroll by itself.</b> Set a Text's new <b>Overflow</b> to Scroll: the text stays on one line, rests at its start, scrolls to its end and back, and fades where there is more of it. <em>Scroll Speed</em> says how fast. One that fits looks as before. Wrap, which starts a new line, stays the default.</li>
+<li><b>A text area takes pasted text</b>: Ctrl+V (Cmd+V on a Mac) on a desktop and in the editor's Play view. A one-line box leaves line ends out, so a copied password with one at its end does not submit the box.</li>
+<li><b>Holding the delete key of the on-screen keyboard keeps deleting</b>, after a short pause, as on a phone.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
+0.60.1</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
 Changed</h2>
 <ul>
 <li><b>A focused text area asks for typed text.</b> On a desktop, Shift, accented letters and an input method's Japanese, Chinese or Korean now reach it, and not only the bare key. Needs <span class="tt">deki-input</span> 0.60.1, which asks the system for typed text: <span class="tt">minEngine</span> is 0.60.1.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
-0.60.0</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-Added</h2>
-<ul>
-<li><b>More symbols on the on-screen keyboard</b> (<span class="tt">KeyboardMode::More</span>): a <span class="tt">#+=</span> key on the symbols page opens a second page, with <span class="tt">[ ] { } # % ^ * + = _ \ |
-  ~ &lt; &gt;</span>, the backtick, <span class="tt">£</span> and <span class="tt">¥</span>. Any WiFi password can now be typed.</li>
-</ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
-Changed</h2>
-<ul>
-<li>The keyboard's symbols page has <span class="tt">#+=</span> where <span class="tt">#</span> was (<span class="tt">#</span> moved to the second page), and its backspace is 1.5 keys wide, as on the letters.</li>
-<li><b>An arc whose ends turn a little bakes only what they turned through</b> (<span class="tt">RebakeArcMask</span>): a dial whose value moves no longer bakes its whole mask again each frame. Any other change bakes the mask whole, as before.</li>
-<li>Code moved off C idioms, with no change in behaviour: <span class="tt">[[maybe_unused]]</span> in place of <span class="tt">(void)x</span>, <span class="tt">()</span> in place of <span class="tt">(void)</span> in parameter lists, no hand-written <span class="tt">!=</span> where C++20 makes it from <span class="tt">==</span>, <span class="tt">std::unique_ptr</span> in place of <span class="tt">delete</span> on each error path, named casts in place of C casts, <span class="tt">std::numbers::pi</span> in place of <span class="tt">M_PI</span>, unused locals removed.</li>
-</ul>
 <p>Earlier releases: <a href="https://github.com/dekiengine/deki-2d/blob/master/CHANGELOG.md">CHANGELOG.md</a>.</p>
 <hr  />
-<p>Generated from the package's reflection data (engine 0.60.1). Property names are the keys used in scene files. Renames keep an alias (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">compatibility</a>). </p>
+<p>Generated from the package's reflection data (engine 0.70.0). Property names are the keys used in scene files. Renames keep an alias (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">compatibility</a>). </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
