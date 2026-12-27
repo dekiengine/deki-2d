@@ -84,7 +84,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-2d<span id="projectnumber">&#160;0.70.0</span>
+   <div id="projectname">deki-2d<span id="projectnumber">&#160;0.71.0</span>
    </div>
    <div id="projectbrief">Deki 包参考</div>
   </td>
@@ -917,7 +917,7 @@ TextComponent</h2>
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">属性  </th><th class="markdownTableHeadNone">类型  </th><th class="markdownTableHeadNone">默认值  </th><th class="markdownTableHeadNone">约束  </th><th class="markdownTableHeadNone">说明  </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">text</span>  </td><td class="markdownTableBodyNone">string  </td><td class="markdownTableBodyNone"><span class="tt">""</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">要绘制的字符串。换行符会另起一行；设置了宽度时，会在单词之间自动换行以适应宽度。  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">text</span>  </td><td class="markdownTableBodyNone">string  </td><td class="markdownTableBodyNone"><span class="tt">""</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">The string to draw. Newlines start a new line. What a line wider than the box does is Overflow's.  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">font</span>  </td><td class="markdownTableBodyNone">AssetRef (BitmapFont)  </td><td class="markdownTableBodyNone"><span class="tt">""</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">TrueType 或 BDF 字体资源。TrueType 字体绘制的字号由“字号”选择。  </td></tr>
 <tr class="markdownTableRowOdd">
@@ -936,6 +936,10 @@ TextComponent</h2>
 <td class="markdownTableBodyNone"><span class="tt">align</span>  </td><td class="markdownTableBodyNone">enum  </td><td class="markdownTableBodyNone"><span class="tt">"Left"</span>  </td><td class="markdownTableBodyNone"><span class="tt">Left</span>, <span class="tt">Center</span>, <span class="tt">Right</span>  </td><td class="markdownTableBodyNone">在上方宽度内的水平位置。  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">verticalAlign</span>  </td><td class="markdownTableBodyNone">enum  </td><td class="markdownTableBodyNone"><span class="tt">"CapCenter"</span>  </td><td class="markdownTableBodyNone"><span class="tt">Top</span>, <span class="tt">Middle</span>, <span class="tt">Bottom</span>, <span class="tt">CapCenter</span>, <span class="tt">XCenter</span>, <span class="tt">TypoCenter</span>, <span class="tt">Baseline</span>  </td><td class="markdownTableBodyNone">在上方高度内的垂直位置。大写居中以大写字母为准对齐，通常在视觉上显得居中；真正的居中会把下伸部分也算在内。  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">overflow</span>  </td><td class="markdownTableBodyNone">enum  </td><td class="markdownTableBodyNone"><span class="tt">"Wrap"</span>  </td><td class="markdownTableBodyNone"><span class="tt">Wrap</span>, <span class="tt">Scroll</span>  </td><td class="markdownTableBodyNone">What a text wider than its box does. Wrap goes on in a new line between words. Scroll keeps it on one line: it rests at its start, scrolls to its end and back, and fades at the edge where there is more. A text that fits never moves.  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">scrollSpeed</span>  </td><td class="markdownTableBodyNone">float  </td><td class="markdownTableBodyNone"><span class="tt">2</span>  </td><td class="markdownTableBodyNone">0.5 到 10；<span class="tt">overflow</span> 允许时显示  </td><td class="markdownTableBodyNone">How fast it scrolls, in font sizes a second: 2 moves a text of size 16 by 32 pixels a second.  </td></tr>
 </table>
 <p>从 <a href="https://dekiengine.github.io/docs/zh/engine-core.html#engine-renderercomponent">RendererComponent</a> 继承 <span class="tt">sortingOrder</span>, <span class="tt">ignoreClip</span>, <span class="tt">alphaMode</span>。</p>
 <h2 class="doxsection"><a class="anchor" id="c-textareacomponent"></a>
@@ -997,7 +1001,7 @@ Changed</h2>
 </ul>
 <p>更早的版本：<a href="https://github.com/dekiengine/deki-2d/blob/master/CHANGELOG.md">CHANGELOG.md</a></p>
 <hr  />
-<p>由包的反射数据生成（引擎 0.70.0）。属性名就是场景文件中使用的键。重命名后会保留别名（<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">兼容性</a>）。 </p>
+<p>由包的反射数据生成（引擎 0.71.0）。属性名就是场景文件中使用的键。重命名后会保留别名（<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">兼容性</a>）。 </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
