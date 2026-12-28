@@ -127,3 +127,35 @@ TEST(List, ArrowsSkipTitlesAndScroll)
     EXPECT_FALSE(list->OnFocusKey(Keys::Down, 0));  // the end: the focus may move on
     FocusSystem::SetFocus(nullptr);
 }
+
+TEST(List, TheWheelScrollsByRows)
+{
+    DekiInput::InputDispatch::ReleaseGesture();
+    Deki::Object root("List");
+    auto* list = root.AddComponent<ListComponent>();
+    list->items = { "A", "B", "C", "D", "E", "F", "G", "H" };
+    list->visibleRows = 3;
+    list->SyncParts();
+    list->Start();
+    DekiInput::InputCollider* rows = RowsOf(root);
+    ASSERT_NE(rows, nullptr);
+
+    EXPECT_FALSE(rows->ProcessWheel(0.0f, 0.0f, 1.0f));  // at the top already
+    EXPECT_TRUE(rows->ProcessWheel(0.0f, 0.0f, -1.0f));
+    EXPECT_EQ(list->GetScroll(), 1);
+    EXPECT_EQ(TextOf(WidgetParts::Find(&root, "Row0")), "B");
+
+    // A fine wheel's parts of a step add up to a row.
+    EXPECT_TRUE(rows->ProcessWheel(0.0f, 0.0f, -0.5f));
+    EXPECT_EQ(list->GetScroll(), 1);
+    EXPECT_TRUE(rows->ProcessWheel(0.0f, 0.0f, -0.5f));
+    EXPECT_EQ(list->GetScroll(), 2);
+
+    EXPECT_TRUE(rows->ProcessWheel(0.0f, 0.0f, -20.0f));
+    EXPECT_EQ(list->GetScroll(), 5);
+    EXPECT_FALSE(rows->ProcessWheel(0.0f, 0.0f, -1.0f));  // and at the end
+
+    list->isEnabled = false;
+    EXPECT_FALSE(rows->ProcessWheel(0.0f, 0.0f, 1.0f));
+    EXPECT_EQ(list->GetScroll(), 5);
+}

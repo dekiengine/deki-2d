@@ -9,6 +9,7 @@
 #include <deki/reflection/ObjectRef.h>
 #include <deki/reflection/Property.h>
 #include "FocusSystem.h"
+#include "WheelRows.h"
 
 namespace Deki
 {
@@ -27,7 +28,7 @@ namespace Deki2D
 ///
 /// A tap on a row clicks it. An item that starts with "# " is a section
 /// title: shown dimmed, and neither tapped nor reached with the arrows. With
-/// more items than rows a drag scrolls it, and a thumb on the right shows
+/// more items than rows a drag or the mouse wheel scrolls it, and a thumb on the right shows
 /// where it is. With keyboard focus, Up and Down move the highlight and Enter
 /// clicks the highlighted row.
 ///
@@ -126,6 +127,7 @@ private:
     float m_PressY = 0.0f;
     int32_t m_PressScroll = 0;
     bool m_Dragged = false;
+    WheelRows m_Wheel;
 
     void EnsureParts();
     void LayoutParts();

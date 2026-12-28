@@ -45,8 +45,8 @@ enum class ScrollMode : uint8_t
 /// Template mode: fills `slot` with the data of item `itemIndex`.
 using ScrollItemCallback = std::function<void(Deki::Object* slot, int32_t itemIndex)>;
 
-/// Scrolls a list of children by dragging, vertically or horizontally,
-/// with momentum. Only the items in view are active.
+/// Scrolls a list of children by dragging, vertically or horizontally, with
+/// momentum, and with the mouse wheel. Only the items in view are active.
 ///
 /// Two modes:
 /// - NonTemplate: the user creates every item child. The scroll shows,
@@ -226,6 +226,9 @@ private:
     void HandlePointerDown(float x, float y);
     void HandlePointerMove(float x, float y);
     void HandlePointerUp(float x, float y);
+    // Returns false at the end it is turned toward, so a scroll around this
+    // one moves then.
+    bool HandleWheel(float steps);
 
     float MeasureChildSize(Deki::Object* child) const;
     int32_t GetTotalSlotCount() const;

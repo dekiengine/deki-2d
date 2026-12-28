@@ -264,3 +264,27 @@ TEST(DatePicker, DatesStayReal)
     EXPECT_EQ(picker.month, 12);
     EXPECT_EQ(picker.day, 1);
 }
+
+TEST(Dropdown, TheWheelScrollsTheOpenList)
+{
+    DekiInput::InputDispatch::ReleaseGesture();
+    Deki::Object root("Dropdown");
+    auto* dropdown = root.AddComponent<DropdownComponent>();
+    dropdown->options = { "A", "B", "C", "D", "E", "F" };
+    dropdown->listRows = 4;
+    dropdown->SyncParts();
+    dropdown->Start();
+    dropdown->Open();
+    Deki::Object* list = WidgetParts::Find(&root, "List");
+    ASSERT_NE(list, nullptr);
+    auto* rows = WidgetParts::Find(list, "Rows")->GetComponent<DekiInput::InputCollider>();
+    const float y = list->GetWorldY();
+    EXPECT_TRUE(rows->ProcessWheel(0.0f, y, -1.0f));
+    EXPECT_EQ(TextOf(WidgetParts::Find(list, "Row0")), "B");
+    EXPECT_TRUE(rows->ProcessWheel(0.0f, y, -9.0f));
+    EXPECT_EQ(TextOf(WidgetParts::Find(list, "Row0")), "C");
+    // Turning it picks nothing.
+    EXPECT_EQ(dropdown->selectedIndex, 0);
+    EXPECT_TRUE(dropdown->IsOpen());
+    dropdown->Close();
+}

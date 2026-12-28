@@ -9,6 +9,7 @@
 #include <deki/reflection/ObjectRef.h>
 #include <deki/reflection/Property.h>
 #include "FocusSystem.h"
+#include "WheelRows.h"
 
 namespace Deki
 {
@@ -129,6 +130,7 @@ private:
     int32_t m_Highlight = 0;
     int32_t m_Scroll = 0;  // the option in the top row
     int32_t m_PressedRow = -1;
+    WheelRows m_Wheel;
 
     void EnsureParts();
     void LayoutParts();

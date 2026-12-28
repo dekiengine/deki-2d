@@ -93,6 +93,25 @@ void ListComponent::Listen()
             m_PressedItem = -1;
             m_Dragged = false;
         });
+    rows->onWheel.push_back(
+        [this](float steps)
+        {
+            if (!isEnabled || FocusSystem::IsInputBlocked(GetOwner()))
+            {
+                return false;
+            }
+            // At the end it is turned toward, what is around the list moves.
+            if (steps > 0.0f ? m_Scroll <= 0 : m_Scroll >= MaxScroll())
+            {
+                return false;
+            }
+            // Held, it stays with the finger.
+            if (m_PressedItem < 0)
+            {
+                ScrollTo(m_Scroll + m_Wheel.Take(steps, WheelRows::PerStep(RowsShown())));
+            }
+            return true;
+        });
 }
 
 void ListComponent::AddOnItemClickedCallback(const std::function<void(int32_t, const std::string&)>& callback)

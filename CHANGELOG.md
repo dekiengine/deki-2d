@@ -10,6 +10,11 @@ alongside one that has them.
 
 ## Unreleased
 
+### Added
+- **The mouse wheel scrolls** a Scroll, a List and an open Dropdown, and turns
+  a Roller, whichever the pointer is over. A list at its end passes the turn to
+  the scroll around it. Needs the deki-input released with it.
+
 ### Changed
 - **Gradients are smooth on 24-bit screens.** They were made in 16-bit colour
   on every screen, so a dark or slow one showed steps on a screen that can do

@@ -6,6 +6,7 @@
 #include <deki/Object.h>
 #include <deki/LogSystem.h>
 #include "ClipComponent.h"
+#include "FocusSystem.h"
 #include "ScrollElement.h"
 #include <algorithm>
 #include <cmath>
@@ -15,6 +16,9 @@
 
 namespace Deki2D
 {
+
+// How much of what it shows a scroll moves by for a step of the mouse wheel.
+static constexpr float kWheelViewportShare = 0.25f;
 
 // All layout and scroll math here is in world meters, like ScrollElement,
 // ClipComponent, the padding, transform x/y and the pointer callbacks.
@@ -861,6 +865,43 @@ void ScrollComponent::HandlePointerUp([[maybe_unused]] float x, [[maybe_unused]]
     }
 }
 
+bool ScrollComponent::HandleWheel(float steps)
+{
+    Deki::Object* owner = GetOwner();
+    if (!owner || FocusSystem::IsInputBlocked(owner))
+    {
+        return false;
+    }
+    // Held, it stays with the finger.
+    if (m_IsDragging)
+    {
+        return true;
+    }
+    // A sideways list in a page that scrolls down leaves the wheel to the page.
+    if (direction == ScrollDirection::Horizontal)
+    {
+        for (Deki::Object* around = owner->GetParent(); around; around = around->GetParent())
+        {
+            const auto* page = around->GetComponent<ScrollComponent>();
+            if (page && page->direction == ScrollDirection::Vertical)
+            {
+                return false;
+            }
+        }
+    }
+
+    // Steps turned while it still glides add up.
+    const float from = m_IsSmoothScrolling ? m_ScrollTarget : m_ScrollOffset;
+    const float to =
+        std::clamp(from - steps * GetViewportSize() * kWheelViewportShare, 0.0f, GetMaxScrollOffset());
+    if (to == from)
+    {
+        return false;
+    }
+    ScrollTo(to, true);
+    return true;
+}
+
 // ============================================================================
 // Lifecycle
 // ============================================================================
@@ -889,6 +930,8 @@ void ScrollComponent::Start()
     collider->onPointerMove.push_back([this](float x, float y) { HandlePointerMove(x, y); });
 
     collider->onPointerUp.push_back([this](float x, float y) { HandlePointerUp(x, y); });
+
+    collider->onWheel.push_back([this](float steps) { return HandleWheel(steps); });
 }
 
 bool ScrollComponent::NeedsRuntimeUpdate() const

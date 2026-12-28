@@ -279,3 +279,53 @@ TEST_F(ScrollDrag, ARowInViewKeepsItsSlot)
     list->ScrollTo(0.0f, false);
     EXPECT_TRUE(list->GetSlotObject(0)->IsActive());
 }
+
+// A step of the wheel moves a quarter of the 10 m viewport, and glides there.
+TEST_F(ScrollDrag, TheWheelScrollsAndStepsAddUp)
+{
+    for (ScrollDirection direction : { ScrollDirection::Vertical, ScrollDirection::Horizontal })
+    {
+        Scroll s(direction);
+        const auto glide = [&s]
+        {
+            for (int i = 0; i < 60; ++i)
+            {
+                s.scroll->Update(1.0f / 60.0f);
+            }
+        };
+        // Already at the top: whatever is around it may have the turn.
+        EXPECT_FALSE(s.collider->ProcessWheel(0.0f, 0.0f, 1.0f));
+
+        EXPECT_TRUE(s.collider->ProcessWheel(0.0f, 0.0f, -1.0f));
+        s.scroll->Update(1.0f / 60.0f);
+        EXPECT_GT(s.scroll->GetScrollPosition(), 0.0f);
+        EXPECT_LT(s.scroll->GetScrollPosition(), 2.5f);
+        // Turned again while it still moves.
+        EXPECT_TRUE(s.collider->ProcessWheel(0.0f, 0.0f, -1.0f));
+        glide();
+        EXPECT_NEAR(s.scroll->GetScrollPosition(), 5.0f, kTolerance);
+
+        // To the end, 10 m along, and no further.
+        EXPECT_TRUE(s.collider->ProcessWheel(0.0f, 0.0f, -9.0f));
+        glide();
+        EXPECT_NEAR(s.scroll->GetScrollPosition(), 10.0f, kTolerance);
+        EXPECT_FALSE(s.collider->ProcessWheel(0.0f, 0.0f, -1.0f));
+
+        EXPECT_TRUE(s.collider->ProcessWheel(0.0f, 0.0f, 0.5f));
+        glide();
+        EXPECT_NEAR(s.scroll->GetScrollPosition(), 8.75f, kTolerance);
+
+        // Not over it.
+        EXPECT_FALSE(s.collider->ProcessWheel(6.0f, 0.0f, 1.0f));
+    }
+}
+
+TEST_F(ScrollDrag, AHeldListIgnoresTheWheel)
+{
+    Scroll s(ScrollDirection::Vertical);
+    s.Pointer(0.0f, true, false, false);
+    EXPECT_TRUE(s.collider->ProcessWheel(0.0f, 0.0f, -1.0f));
+    s.Pointer(0.0f, false, false, true);
+    s.scroll->Update(1.0f / 60.0f);
+    EXPECT_NEAR(s.scroll->GetScrollPosition(), 0.0f, kTolerance);
+}

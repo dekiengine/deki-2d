@@ -830,6 +830,35 @@ void RollerComponent::HandlePointerUp([[maybe_unused]] float x, float y)
     // Otherwise momentum carries on and Update() snaps once it dies down.
 }
 
+bool RollerComponent::HandleWheel(float steps)
+{
+    if (options.empty() || FocusSystem::IsInputBlocked(GetOwner()))
+    {
+        return false;
+    }
+    if (m_IsDragging)
+    {
+        return true;
+    }
+    // From where it is going, so steps turned while it still moves add up. The
+    // unwrapped index takes a wheel that wraps the short way round.
+    const int32_t from = GetRawIndexAtOffset(m_IsSnapping ? m_TargetOffset : m_ScrollOffset);
+    int32_t to = from + m_Wheel.Take(steps, 1);
+    if (!infiniteScroll)
+    {
+        to = std::clamp<int32_t>(to, 0, static_cast<int32_t>(options.size()) - 1);
+    }
+    if (to != from)
+    {
+        m_TargetOffset = GetItemOffset(to);
+        m_IsSnapping = true;
+        m_ScrollVelocity = 0.0f;
+    }
+    // Used at its ends too: a page around it must not run off while a value is
+    // being picked.
+    return true;
+}
+
 void RollerComponent::Update(float deltaTime)
 {
     if (m_IsDragging)
@@ -930,6 +959,8 @@ void RollerComponent::Start()
     collider->onPointerMove.push_back([this](float x, float y) { HandlePointerMove(x, y); });
 
     collider->onPointerUp.push_back([this](float x, float y) { HandlePointerUp(x, y); });
+
+    collider->onWheel.push_back([this](float steps) { return HandleWheel(steps); });
 }
 
 void RollerComponent::OnFocusChanged(bool focused)

@@ -11,6 +11,7 @@
 #include <deki/Color.h>
 #include <deki/reflection/Property.h>
 #include "FocusSystem.h"
+#include "WheelRows.h"
 
 namespace Deki
 {
@@ -288,6 +289,8 @@ private:
     void HandlePointerDown(float x, float y);
     void HandlePointerMove(float x, float y);
     void HandlePointerUp(float x, float y);
+    bool HandleWheel(float steps);
+    WheelRows m_Wheel;
 };
 
 }  // namespace Deki2D

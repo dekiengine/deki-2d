@@ -121,6 +121,15 @@ void DropdownComponent::ListenToList()
             }
             m_PressedRow = -1;
         });
+    rows->onWheel.push_back(
+        [this](float steps)
+        {
+            const int32_t shown = std::min<int32_t>(static_cast<int32_t>(m_RowParts.size()), listRows);
+            const int32_t last = std::max<int32_t>(0, static_cast<int32_t>(options.size()) - shown);
+            m_Scroll = std::clamp<int32_t>(m_Scroll + m_Wheel.Take(steps, WheelRows::PerStep(shown)), 0, last);
+            SyncParts();
+            return true;
+        });
 }
 
 void DropdownComponent::SetSelectedIndex(int32_t index, bool notify)
