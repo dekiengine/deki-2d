@@ -404,11 +404,6 @@ DEKI_FAST_ATTR void GradientComponent::PickStopByThreshold(float position, float
     *r = *g = *b = 0;
 }
 
-DEKI_FAST_ATTR uint16_t GradientComponent::ConvertToRGB565(uint8_t r, uint8_t g, uint8_t b) const
-{
-    return ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3);
-}
-
 void GradientComponent::RenderPixel(int32_t x, int32_t y, uint16_t color, uint8_t* renderBuffer, int screenWidth,
                                     int screenHeight) const
 {
@@ -467,7 +462,7 @@ float GradientComponent::NormAlong(int32_t i, int32_t full, int32_t tile, bool t
     return tiled ? static_cast<float>(i % tile) / tile : static_cast<float>(i) / full;
 }
 
-void GradientComponent::FindStraightAxes(int32_t artW, int32_t artH, bool& sameAcross, bool& sameDown)
+void GradientComponent::FindStraightAxes(int32_t artW, int32_t artH, bool& sameAcross, bool& sameDown, bool rgb888)
 {
     sameAcross = false;
     sameDown = false;
@@ -497,16 +492,17 @@ void GradientComponent::FindStraightAxes(int32_t artW, int32_t artH, bool& sameA
     // between is that colour. (Compared by colour, not position: cos(pi/2) is
     // not 0 in float, so a vertical gradient's positions differ along a row
     // by a hair that no pixel shows.)
-    auto pixelAt = [this](float position) -> uint16_t
+    auto pixelAt = [this, rgb888](float position) -> uint32_t
     {
         uint8_t r, g, b;
         InterpolateColor(position, &r, &g, &b);
-        return ConvertToRGB565(r, g, b);
+        return rgb888 ? (static_cast<uint32_t>(r) << 16) | (static_cast<uint32_t>(g) << 8) | b
+                      : DekiPixel::PackRGB565(r, g, b);
     };
     auto sameAlong = [this, &pixelAt](int32_t count, int32_t span, auto&& at) -> bool
     {
         const float first = at(0);
-        const uint16_t colour = pixelAt(first);
+        const uint32_t colour = pixelAt(first);
         float low = first;
         float high = first;
         for (int32_t start = 0; start < count; start += span)
@@ -548,8 +544,36 @@ void GradientComponent::FindStraightAxes(int32_t artW, int32_t artH, bool& sameA
     }
 }
 
+namespace
+{
+// A baked pixel, as QuadBlit reads it: RGB565, or red, green and blue a byte
+// each.
+struct Rgb888
+{
+    uint8_t r, g, b;
+};
+
+inline void StoreColour(uint16_t& to, uint8_t r, uint8_t g, uint8_t b)
+{
+    to = DekiPixel::ToMemory565(DekiPixel::PackRGB565(r, g, b));
+}
+
+inline void StoreColour(Rgb888& to, uint8_t r, uint8_t g, uint8_t b)
+{
+    to = Rgb888{ r, g, b };
+}
+}
+
 bool GradientComponent::RenderToBuffer(uint8_t* buffer, int32_t outW, int32_t outH, int32_t artW, int32_t artH,
-                                       int32_t ditherArt)
+                                       int32_t ditherArt, bool rgb888)
+{
+    return rgb888 ? BakeInto(reinterpret_cast<Rgb888*>(buffer), outW, outH, artW, artH, ditherArt)
+                  : BakeInto(reinterpret_cast<uint16_t*>(buffer), outW, outH, artW, artH, ditherArt);
+}
+
+template <typename Pixel>
+bool GradientComponent::BakeInto(Pixel* buffer, int32_t outW, int32_t outH, int32_t artW, int32_t artH,
+                                 int32_t ditherArt)
 {
     if (!buffer || stopCount == 0)
     {
@@ -570,7 +594,6 @@ bool GradientComponent::RenderToBuffer(uint8_t* buffer, int32_t outW, int32_t ou
 
     PrepareBake();
 
-    uint16_t* buffer16 = reinterpret_cast<uint16_t*>(buffer);
     int32_t renderWidth = widthPx;
     int32_t renderHeight = heightPx;
 
@@ -594,7 +617,7 @@ bool GradientComponent::RenderToBuffer(uint8_t* buffer, int32_t outW, int32_t ou
     // gradient is not dithered.
     Deki::Buffer<uint8_t> table;
     const size_t tableColumns = static_cast<size_t>(renderWidth);
-    if (!table.Allocate(tableColumns * (2 * sizeof(float) + sizeof(uint16_t)), Deki::Memory::External))
+    if (!table.Allocate(tableColumns * (2 * sizeof(float) + sizeof(Pixel)), Deki::Memory::External))
     {
         DEKI_LOG_WARNING("GradientComponent: no room for the %d columns of a bake; not drawing it",
                          static_cast<int>(renderWidth));
@@ -602,7 +625,7 @@ bool GradientComponent::RenderToBuffer(uint8_t* buffer, int32_t outW, int32_t ou
     }
     float* columns = reinterpret_cast<float*>(table.Data());
     float* positions = columns + tableColumns;
-    uint16_t* artPixels = reinterpret_cast<uint16_t*>(positions + tableColumns);
+    Pixel* artPixels = reinterpret_cast<Pixel*>(positions + tableColumns);
     for (int32_t x = 0; x < renderWidth; x++)
     {
         columns[x] = NormAlong(x, renderWidth, actualTileWidth, tileAcross);
@@ -629,8 +652,8 @@ bool GradientComponent::RenderToBuffer(uint8_t* buffer, int32_t outW, int32_t ou
     bool haveLast = false;
     float lastPos = 0.0f;
     float lastThreshold = 0.0f;
-    uint16_t lastPixel = 0;
-    auto pixelAt = [&](float gradPos, float threshold) -> uint16_t
+    Pixel lastPixel{};
+    auto pixelAt = [&](float gradPos, float threshold) -> Pixel
     {
         if (!haveLast || gradPos != lastPos || threshold != lastThreshold)
         {
@@ -644,7 +667,7 @@ bool GradientComponent::RenderToBuffer(uint8_t* buffer, int32_t outW, int32_t ou
             {
                 PickStopByThreshold(gradPos, threshold, &r, &g, &b);
             }
-            lastPixel = DekiPixel::ToMemory565(ConvertToRGB565(r, g, b));
+            StoreColour(lastPixel, r, g, b);
             lastPos = gradPos;
             lastThreshold = threshold;
             haveLast = true;
@@ -672,7 +695,7 @@ bool GradientComponent::RenderToBuffer(uint8_t* buffer, int32_t outW, int32_t ou
         // row of a whole-number upscale).
         const int32_t y = static_cast<int32_t>((static_cast<int64_t>(oy) * renderHeight) / outH);
         const int32_t cellY = ditherOnArt ? y / ditherArt : oy / outCell;
-        uint16_t* row = buffer16 + static_cast<size_t>(oy) * outW;
+        Pixel* row = buffer + static_cast<size_t>(oy) * outW;
 
         // An output row on the same art row as the one above has its columns.
         if (oy == 0 || y != static_cast<int32_t>((static_cast<int64_t>(oy - 1) * renderHeight) / outH))
@@ -731,7 +754,7 @@ bool GradientComponent::RenderToBuffer(uint8_t* buffer, int32_t outW, int32_t ou
 
         if (!dithered && outW == renderWidth)
         {
-            std::memcpy(row, artPixels, static_cast<size_t>(outW) * sizeof(uint16_t));
+            std::memcpy(row, artPixels, static_cast<size_t>(outW) * sizeof(Pixel));
             continue;
         }
 
@@ -771,32 +794,29 @@ void GradientComponent::CheckBakeUniformity(int32_t widthPx, int32_t heightPx)
     // Read off the pixels rather than the angle: cos(pi/2) is not exactly 0
     // in float, so a "vertical" gradient could still differ along a row, and
     // a dithered one does. Each check stops at the first difference.
-    const uint16_t* px = reinterpret_cast<const uint16_t*>(m_Baked.Data());
+    const uint8_t* px = m_Baked.Data();
+    const size_t bpp = m_BakeRgb888 ? 3 : 2;
     const size_t w = static_cast<size_t>(widthPx);
+    const size_t rowBytes = w * bpp;
     m_UniformRows = true;
     for (int32_t y = 0; y < heightPx && m_UniformRows; ++y)
     {
-        const uint16_t* row = px + static_cast<size_t>(y) * w;
-        for (size_t x = 1; x < w; ++x)
-        {
-            if (row[x] != row[0])
-            {
-                m_UniformRows = false;
-                break;
-            }
-        }
+        // Each pixel the same as the one before it.
+        const uint8_t* row = px + static_cast<size_t>(y) * rowBytes;
+        m_UniformRows = std::memcmp(row, row + bpp, rowBytes - bpp) == 0;
     }
     m_UniformColumns = !m_UniformRows;
     for (int32_t y = 1; y < heightPx && m_UniformColumns; ++y)
     {
-        m_UniformColumns = std::memcmp(px + static_cast<size_t>(y) * w, px, w * sizeof(uint16_t)) == 0;
+        m_UniformColumns = std::memcmp(px + static_cast<size_t>(y) * rowBytes, px, rowBytes) == 0;
     }
-    // A one-column bake is its own row colours.
-    if (m_UniformRows && widthPx > 1 && m_RowColors.Allocate(static_cast<size_t>(heightPx), Deki::Memory::Internal))
+    // A one-column bake is its own row colours. Only RGB565 ones are kept.
+    if (m_UniformRows && !m_BakeRgb888 && widthPx > 1 &&
+        m_RowColors.Allocate(static_cast<size_t>(heightPx), Deki::Memory::Internal))
     {
         for (int32_t y = 0; y < heightPx; ++y)
         {
-            m_RowColors[y] = px[static_cast<size_t>(y) * w];
+            std::memcpy(&m_RowColors[y], px + static_cast<size_t>(y) * rowBytes, sizeof(uint16_t));
         }
     }
     else
@@ -878,6 +898,10 @@ bool GradientComponent::RenderContent(const Deki::Object* owner, QuadBlit::Sourc
     key = (key ^ static_cast<uint64_t>(artW)) * 1099511628211ull;
     key = (key ^ static_cast<uint64_t>(artH)) * 1099511628211ull;
     key = (key ^ static_cast<uint64_t>(ditherArt)) * 1099511628211ull;
+    // On a screen with 8 bits a channel it is baked in them, so it has none of
+    // RGB565's steps.
+    bool rgb888 = view.fullColour;
+    key = (key ^ static_cast<uint64_t>(rgb888 ? 1 : 0)) * 1099511628211ull;
     // A bake already refused is not attempted again until an input changes.
     if (m_BakeFailed && m_BakeFailedKey == key)
     {
@@ -893,25 +917,30 @@ bool GradientComponent::RenderContent(const Deki::Object* owner, QuadBlit::Sourc
         // screenful.
         bool sameAcross = false;
         bool sameDown = false;
-        FindStraightAxes(artW, artH, sameAcross, sameDown);
+        FindStraightAxes(artW, artH, sameAcross, sameDown, rgb888);
         const int32_t bakeW = sameAcross ? 1 : widthPx;
         const int32_t bakeH = sameDown ? 1 : heightPx;
-        const size_t need = static_cast<size_t>(bakeW) * static_cast<size_t>(bakeH) * 2;  // RGB565
+        const size_t pixels = static_cast<size_t>(bakeW) * static_cast<size_t>(bakeH);
         // Allocate() leaves an unchanged size alone, so the common path costs
         // nothing. A full bake is the object's size in pixels times two: 150
         // KB for a full-screen one at 320x240, more on a bigger panel, and a
-        // device without PSRAM can simply refuse it.
-        if (!m_Baked.Allocate(need, Deki::Memory::External))
+        // device without PSRAM can simply refuse it. In 24 bits it is half as
+        // much again: without room for that, it is baked in 16.
+        if (rgb888 && !m_Baked.Allocate(pixels * 3, Deki::Memory::External))
+        {
+            rgb888 = false;
+        }
+        if (!rgb888 && !m_Baked.Allocate(pixels * 2, Deki::Memory::External))
         {
             DEKI_LOG_WARNING("GradientComponent: no room for a %dx%d bake (%u bytes); "
                              "not drawing it",
-                             static_cast<int>(bakeW), static_cast<int>(bakeH), static_cast<unsigned>(need));
+                             static_cast<int>(bakeW), static_cast<int>(bakeH), static_cast<unsigned>(pixels * 2));
             m_BakeFailed = true;
             m_BakeFailedKey = key;
             return false;
         }
 
-        if (!RenderToBuffer(m_Baked.Data(), bakeW, bakeH, artW, artH, ditherArt))
+        if (!RenderToBuffer(m_Baked.Data(), bakeW, bakeH, artW, artH, ditherArt, rgb888))
         {
             m_Baked.Reset();
             m_BakeFailed = true;
@@ -921,12 +950,14 @@ bool GradientComponent::RenderContent(const Deki::Object* owner, QuadBlit::Sourc
         m_BakeFailed = false;
         m_BakeWidth = bakeW;
         m_BakeHeight = bakeH;
+        m_BakeRgb888 = rgb888;
         CheckBakeUniformity(bakeW, bakeH);
         m_BakeKey = key;
         m_BakeVersion = QuadBlit::NextRevision();
     }
 
-    outSource = QuadBlit::MakeSource(m_Baked.Data(), m_BakeWidth, m_BakeHeight, QuadBlit::PixelLayout::RGB565(),
+    outSource = QuadBlit::MakeSource(m_Baked.Data(), m_BakeWidth, m_BakeHeight,
+                                     m_BakeRgb888 ? QuadBlit::PixelLayout::RGB888() : QuadBlit::PixelLayout::RGB565(),
                                      false  // ownsPixels: the component owns its bake
     );
     outSource.stretchWidth = m_BakeWidth != widthPx ? widthPx : 0;

@@ -194,7 +194,7 @@ public:
     void SetArea(float w, float h);
 
     /// Bakes the gradient into an RGB565 buffer of outW x outH pixels
-    /// (outW * outH * 2 bytes).
+    /// (outW * outH * 2 bytes), or an RGB888 one (3 bytes a pixel).
     ///
     /// The gradient is laid out on its art grid (artW x artH: its size at the
     /// project's pixels per meter); each output pixel takes the art pixel it
@@ -214,14 +214,15 @@ public:
     ///
     /// Returns false, with nothing drawn, when there is nothing to draw or no
     /// room for its table of columns (one float per art column).
-    bool RenderToBuffer(uint8_t* buffer, int32_t outW, int32_t outH, int32_t artW, int32_t artH, int32_t ditherArt);
+    bool RenderToBuffer(uint8_t* buffer, int32_t outW, int32_t outH, int32_t artW, int32_t artH, int32_t ditherArt,
+                        bool rgb888 = false);
 
     /// Whether every art row of an artW x artH bake is one colour
     /// (`sameAcross`) or every art column is (`sameDown`). Worked out from
     /// the positions, not the angle, so it holds pixel for pixel; only an
     /// undithered linear gradient can be either. RenderContent then bakes one
     /// column or one row and lets QuadBlit stretch it.
-    void FindStraightAxes(int32_t artW, int32_t artH, bool& sameAcross, bool& sameDown);
+    void FindStraightAxes(int32_t artW, int32_t artH, bool& sameAcross, bool& sameDown, bool rgb888 = false);
 
     // Drawn through QuadBlit.
     // Culling extents in meters: the box the content is baked into.
@@ -263,8 +264,6 @@ private:
     /// pixel is exactly one of the stop colours.
     void PickStopByThreshold(float position, float threshold, uint8_t* r, uint8_t* g, uint8_t* b) const;
 
-    uint16_t ConvertToRGB565(uint8_t r, uint8_t g, uint8_t b) const;
-
     /// Writes one pixel, skipping it when it is outside the buffer.
     void RenderPixel(int32_t x, int32_t y, uint16_t color, uint8_t* renderBuffer, int screenWidth,
                      int screenHeight) const;
@@ -279,12 +278,17 @@ private:
     // gradient that changes along one axis only (FindStraightAxes).
     int32_t m_BakeWidth = 0;
     int32_t m_BakeHeight = 0;
+    // It is RGB888, for a screen that shows it; RGB565 otherwise.
+    bool m_BakeRgb888 = false;
     // A bake the device could not make. Retrying it every frame achieves
     // nothing and floods the log, so it is attempted once and only
     // reconsidered when an input changes.
     bool m_BakeFailed = false;
     uint64_t m_BakeFailedKey = 0;
     uint64_t ComputeBakeKey(int32_t widthPx, int32_t heightPx) const;
+
+    template <typename Pixel>
+    bool BakeInto(Pixel* buffer, int32_t outW, int32_t outH, int32_t artW, int32_t artH, int32_t ditherArt);
 
     // Sets up what a bake reads: the stops from their properties, the angle's
     // cos/sin and the linear projection's range.

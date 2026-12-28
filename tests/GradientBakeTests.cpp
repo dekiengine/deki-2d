@@ -10,12 +10,16 @@
 
 #include <GradientComponent.h>
 #include "PixelFormat.h"
+#include "QuadBlit.h"
+#include "RendererComponent.h"
 
 #include <deki/Engine.h>
+#include <deki/Object.h>
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <vector>
 
 using namespace Deki2D;
@@ -28,8 +32,8 @@ const uint8_t kBayer4[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13,
 
 // The bake worked out every pixel on its own. Only the 2x2 and 4x4
 // dithers are here, which is enough to reach every branch.
-std::vector<uint16_t> PixelByPixel(const GradientComponent& g, int32_t outW, int32_t outH, int32_t artW, int32_t artH,
-                                   int32_t ditherArt)
+std::vector<uint8_t> PixelByPixel(const GradientComponent& g, int32_t outW, int32_t outH, int32_t artW, int32_t artH,
+                                  int32_t ditherArt, bool rgb888)
 {
     const float ppm = Deki::EngineSettings::Global().pixelsPerMeter;
     float cosA = cosf(g.angle);
@@ -141,7 +145,8 @@ std::vector<uint16_t> PixelByPixel(const GradientComponent& g, int32_t outW, int
     const bool across = g.tileMode == GradientTileMode::Horizontal || g.tileMode == GradientTileMode::Both;
     const bool down = g.tileMode == GradientTileMode::Vertical || g.tileMode == GradientTileMode::Both;
 
-    std::vector<uint16_t> out(static_cast<size_t>(outW) * outH);
+    const size_t bpp = rgb888 ? 3 : 2;
+    std::vector<uint8_t> out(static_cast<size_t>(outW) * outH * bpp);
     for (int32_t oy = 0; oy < outH; oy++)
     {
         const int32_t y = static_cast<int32_t>((static_cast<int64_t>(oy) * artH) / outH);
@@ -163,8 +168,16 @@ std::vector<uint16_t> PixelByPixel(const GradientComponent& g, int32_t outW, int
                                             : kBayer4[(cellY & 3) * 4 + (cellX & 3)] / 16.0f;
                 c = pick(p, threshold);
             }
-            const uint16_t rgb = ((c.r >> 3) << 11) | ((c.g >> 2) << 5) | (c.b >> 3);
-            out[static_cast<size_t>(oy) * outW + ox] = DekiPixel::ToMemory565(rgb);
+            uint8_t* to = &out[(static_cast<size_t>(oy) * outW + ox) * bpp];
+            if (rgb888)
+            {
+                to[0] = c.r;
+                to[1] = c.g;
+                to[2] = c.b;
+                continue;
+            }
+            const uint16_t rgb = DekiPixel::ToMemory565(((c.r >> 3) << 11) | ((c.g >> 2) << 5) | (c.b >> 3));
+            std::memcpy(to, &rgb, 2);
         }
     }
     return out;
@@ -195,13 +208,16 @@ void ExpectSameAsPixelByPixel(GradientComponent& g)
     {
         for (int32_t ditherArt : { 1, 2, 4 })
         {
-            std::vector<uint16_t> baked(static_cast<size_t>(s.outW) * s.outH, 0xDEAD);
-            ASSERT_TRUE(
-                g.RenderToBuffer(reinterpret_cast<uint8_t*>(baked.data()), s.outW, s.outH, s.artW, s.artH, ditherArt));
-            // RenderToBuffer copies the stopN properties into stops[] first.
-            const std::vector<uint16_t> expected = PixelByPixel(g, s.outW, s.outH, s.artW, s.artH, ditherArt);
-            ASSERT_EQ(baked, expected) << s.outW << "x" << s.outH << " from " << s.artW << "x" << s.artH
-                                       << ", dither cell " << ditherArt;
+            for (bool rgb888 : { false, true })
+            {
+                std::vector<uint8_t> baked(static_cast<size_t>(s.outW) * s.outH * (rgb888 ? 3 : 2), 0xAD);
+                ASSERT_TRUE(g.RenderToBuffer(baked.data(), s.outW, s.outH, s.artW, s.artH, ditherArt, rgb888));
+                // RenderToBuffer copies the stopN properties into stops[] first.
+                const std::vector<uint8_t> expected =
+                    PixelByPixel(g, s.outW, s.outH, s.artW, s.artH, ditherArt, rgb888);
+                ASSERT_EQ(baked, expected) << s.outW << "x" << s.outH << " from " << s.artW << "x" << s.artH
+                                           << ", dither cell " << ditherArt << (rgb888 ? ", RGB888" : ", RGB565");
+            }
         }
     }
 }
@@ -281,39 +297,52 @@ struct Straight
 
 // FindStraightAxes for `g` at 96x64, checked against the full bake: what it
 // says is one colour is, and its strip holds the full bake's colours.
-Straight ExpectStripsMatch(GradientComponent& g)
+Straight ExpectStripsMatch(GradientComponent& g, bool rgb888)
 {
+    const size_t bpp = rgb888 ? 3 : 2;
     const int32_t w = 96;
     const int32_t h = 64;
     Straight s{ false, false };
-    g.FindStraightAxes(w, h, s.across, s.down);
+    g.FindStraightAxes(w, h, s.across, s.down, rgb888);
 
-    std::vector<uint16_t> whole(static_cast<size_t>(w) * h);
-    EXPECT_TRUE(g.RenderToBuffer(reinterpret_cast<uint8_t*>(whole.data()), w, h, w, h, 1));
+    std::vector<uint8_t> whole(static_cast<size_t>(w) * h * bpp);
+    EXPECT_TRUE(g.RenderToBuffer(whole.data(), w, h, w, h, 1, rgb888));
+    auto same = [&](int32_t x, int32_t y, const std::vector<uint8_t>& strip, int32_t at)
+    { return std::memcmp(&whole[(static_cast<size_t>(y) * w + x) * bpp], &strip[at * bpp], bpp) == 0; };
     if (s.across)
     {
-        std::vector<uint16_t> column(h);
-        EXPECT_TRUE(g.RenderToBuffer(reinterpret_cast<uint8_t*>(column.data()), 1, h, w, h, 1));
+        std::vector<uint8_t> column(h * bpp);
+        EXPECT_TRUE(g.RenderToBuffer(column.data(), 1, h, w, h, 1, rgb888));
         for (int32_t y = 0; y < h; y++)
         {
             for (int32_t x = 0; x < w; x++)
             {
-                EXPECT_EQ(whole[static_cast<size_t>(y) * w + x], column[y]) << "row " << y << " column " << x;
+                EXPECT_TRUE(same(x, y, column, y)) << "row " << y << " column " << x;
             }
         }
     }
     if (s.down)
     {
-        std::vector<uint16_t> row(w);
-        EXPECT_TRUE(g.RenderToBuffer(reinterpret_cast<uint8_t*>(row.data()), w, 1, w, h, 1));
+        std::vector<uint8_t> row(w * bpp);
+        EXPECT_TRUE(g.RenderToBuffer(row.data(), w, 1, w, h, 1, rgb888));
         for (int32_t y = 0; y < h; y++)
         {
             for (int32_t x = 0; x < w; x++)
             {
-                EXPECT_EQ(whole[static_cast<size_t>(y) * w + x], row[x]) << "row " << y << " column " << x;
+                EXPECT_TRUE(same(x, y, row, x)) << "row " << y << " column " << x;
             }
         }
     }
+    return s;
+}
+
+// In both pixel formats, which have to agree on which way it is straight.
+Straight ExpectStripsMatch(GradientComponent& g)
+{
+    const Straight s = ExpectStripsMatch(g, false);
+    const Straight full = ExpectStripsMatch(g, true);
+    EXPECT_EQ(s.across, full.across);
+    EXPECT_EQ(s.down, full.down);
     return s;
 }
 
@@ -384,4 +413,42 @@ TEST(GradientStrip, EverythingElseIsBakedWhole)
     g.SetRadialGradient(0.5f, 0.5f, 0.5f);
     s = ExpectStripsMatch(g);
     EXPECT_FALSE(s.across || s.down);
+}
+
+// A screen with 8 bits a channel gets every step of a dark gradient, which
+// RGB565 rounds to a few wide bands; another screen's bake is not reused.
+TEST(GradientFormat, FollowsTheScreen)
+{
+    GradientComponent g(6.0f, 4.0f);
+    g.stopCount = 2;
+    g.stop1Position = 0.0f;
+    g.stop1Color = Deki::Color(0, 0, 0);
+    g.stop2Position = 1.0f;
+    g.stop2Color = Deki::Color(60, 60, 60);
+    g.SetDithering(GradientDitherMode::None);
+    g.SetLinearGradient(0.0f);
+
+    Deki::Object owner("Gradient");
+    auto coloursOn = [&](bool fullColour, size_t bpp)
+    {
+        const float ppm = Deki::EngineSettings::Global().pixelsPerMeter;
+        DekiRendering::SetCurrentDrawView({ ppm, 640, 480, fullColour });
+        QuadBlit::Source source;
+        float pivotX, pivotY;
+        uint8_t r, gr, b, a;
+        EXPECT_TRUE(g.RenderContent(&owner, source, pivotX, pivotY, r, gr, b, a));
+        DekiRendering::SetCurrentDrawView({});
+        EXPECT_EQ(source.bytesPerPixel, static_cast<int32_t>(bpp));
+        int colours = 1;
+        for (int32_t x = 1; x < source.width; ++x)
+        {
+            colours += std::memcmp(source.pixels + x * bpp, source.pixels + (x - 1) * bpp, bpp) != 0;
+        }
+        return colours;
+    };
+    const int in16 = coloursOn(false, 2);
+    const int in24 = coloursOn(true, 3);
+    EXPECT_LE(in16, 16);
+    EXPECT_GE(in24, 50);
+    EXPECT_EQ(coloursOn(false, 2), in16);
 }

@@ -8,6 +8,15 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
+## Unreleased
+
+### Changed
+- **Gradients are smooth on 24-bit screens.** They were made in 16-bit colour
+  on every screen, so a dark or slow one showed steps on a screen that can do
+  better. There they are made in 24-bit now, which takes 3 bytes a pixel
+  instead of 2; without memory for that, in 16-bit as before. 16-bit screens
+  look the same. Needs the deki-rendering released with it.
+
 ## 0.70.0
 
 ### Changed
