@@ -8,7 +8,7 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
-## Unreleased
+## 0.72.0
 
 ### Added
 - **The mouse wheel scrolls** a Scroll, a List and an open Dropdown, and turns
