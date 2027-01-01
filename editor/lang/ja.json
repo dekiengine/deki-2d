@@ -710,5 +710,13 @@
     "Interval": "間隔",
     "Show Frame Time": "フレーム時間を表示",
     "Writes the frames a second and the time a frame takes into the Text on its object.": "1 秒あたりのフレーム数と 1 フレームにかかる時間を、同じオブジェクトの Text に書き込みます。",
-    "Writes the time a frame takes too, in milliseconds, and the longest frame in the interval.": "1 フレームにかかる時間 (ミリ秒) と、間隔内で最も長かったフレームも書き込みます。"
+    "Writes the time a frame takes too, in milliseconds, and the longest frame in the interval.": "1 フレームにかかる時間 (ミリ秒) と、間隔内で最も長かったフレームも書き込みます。",
+    "How fast it scrolls, in font sizes a second: 2 moves a text of size 16 by 32 pixels a second.": "スクロールの速さで、1 秒あたりのフォントサイズ数です。2 なら、サイズ 16 のテキストが 1 秒に 32 ピクセル動きます。",
+    "Lower case, upper case, numbers and symbols, or more symbols.": "小文字、大文字、数字と記号、またはその他の記号です。",
+    "More": "その他",
+    "Overflow": "はみ出し",
+    "Scroll": "スクロール",
+    "Scroll Speed": "スクロールの速さ",
+    "The string to draw. Newlines start a new line. What a line wider than the box does is Overflow's.": "描画する文字列です。改行で新しい行になります。ボックスより長い行の扱いは「はみ出し」で決めます。",
+    "What a text wider than its box does. Wrap goes on in a new line between words. Scroll keeps it on one line: it rests at its start, scrolls to its end and back, and fades at the edge where there is more. A text that fits never moves.": "ボックスより長いテキストの扱いです。折り返しは単語の区切りで次の行に続けます。スクロールは 1 行のままで、先頭で少し止まってから末尾まで流れて戻り、続きがある側の端が薄くなります。収まるテキストは動きません。"
 }

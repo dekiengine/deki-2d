@@ -710,5 +710,13 @@
     "Interval": "间隔",
     "Show Frame Time": "显示帧时间",
     "Writes the frames a second and the time a frame takes into the Text on its object.": "把每秒帧数和每帧所用时间写入其对象上的 Text。",
-    "Writes the time a frame takes too, in milliseconds, and the longest frame in the interval.": "同时写入每帧所用时间（毫秒），以及间隔内最长的一帧。"
+    "Writes the time a frame takes too, in milliseconds, and the longest frame in the interval.": "同时写入每帧所用时间（毫秒），以及间隔内最长的一帧。",
+    "How fast it scrolls, in font sizes a second: 2 moves a text of size 16 by 32 pixels a second.": "滚动速度，单位为每秒多少个字号：2 表示字号 16 的文本每秒移动 32 像素。",
+    "Lower case, upper case, numbers and symbols, or more symbols.": "小写、大写、数字和符号，或更多符号。",
+    "More": "更多",
+    "Overflow": "溢出",
+    "Scroll": "滚动",
+    "Scroll Speed": "滚动速度",
+    "The string to draw. Newlines start a new line. What a line wider than the box does is Overflow's.": "要绘制的字符串。换行符会另起一行。比文本框宽的行如何处理，由“溢出”决定。",
+    "What a text wider than its box does. Wrap goes on in a new line between words. Scroll keeps it on one line: it rests at its start, scrolls to its end and back, and fades at the edge where there is more. A text that fits never moves.": "文本比文本框宽时如何处理。换行会在单词之间另起一行继续。滚动则保持在一行：在开头停留，滚动到末尾再回来，还有内容的一侧边缘会淡出。放得下的文本不会移动。"
 }

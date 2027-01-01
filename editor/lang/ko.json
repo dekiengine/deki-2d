@@ -710,5 +710,13 @@
     "Interval": "간격",
     "Show Frame Time": "프레임 시간 표시",
     "Writes the frames a second and the time a frame takes into the Text on its object.": "초당 프레임 수와 프레임 하나에 걸리는 시간을 같은 오브젝트의 Text에 씁니다.",
-    "Writes the time a frame takes too, in milliseconds, and the longest frame in the interval.": "프레임 하나에 걸리는 시간(밀리초)과 간격 안에서 가장 길었던 프레임도 씁니다."
+    "Writes the time a frame takes too, in milliseconds, and the longest frame in the interval.": "프레임 하나에 걸리는 시간(밀리초)과 간격 안에서 가장 길었던 프레임도 씁니다.",
+    "How fast it scrolls, in font sizes a second: 2 moves a text of size 16 by 32 pixels a second.": "스크롤 속도이며, 초당 글꼴 크기의 배수입니다. 2이면 크기 16인 텍스트가 1초에 32픽셀 움직입니다.",
+    "Lower case, upper case, numbers and symbols, or more symbols.": "소문자, 대문자, 숫자와 기호, 또는 기타 기호입니다.",
+    "More": "기타",
+    "Overflow": "넘침",
+    "Scroll": "스크롤",
+    "Scroll Speed": "스크롤 속도",
+    "The string to draw. Newlines start a new line. What a line wider than the box does is Overflow's.": "그릴 문자열입니다. 줄 바꿈은 새 줄을 시작합니다. 상자보다 긴 줄을 어떻게 할지는 \"넘침\"에서 정합니다.",
+    "What a text wider than its box does. Wrap goes on in a new line between words. Scroll keeps it on one line: it rests at its start, scrolls to its end and back, and fades at the edge where there is more. A text that fits never moves.": "상자보다 긴 텍스트를 어떻게 할지입니다. 줄 바꿈은 단어 사이에서 새 줄로 이어집니다. 스크롤은 한 줄을 유지하며, 처음에서 잠시 멈췄다가 끝까지 갔다가 돌아오고, 내용이 더 있는 쪽 가장자리가 흐려집니다. 들어맞는 텍스트는 움직이지 않습니다."
 }
