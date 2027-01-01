@@ -84,7 +84,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-2d<span id="projectnumber">&#160;0.71.1</span>
+   <div id="projectname">deki-2d<span id="projectnumber">&#160;0.72.0</span>
    </div>
    <div id="projectbrief">Deki パッケージリファレンス</div>
   </td>
@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <img src="deki-2d.png" alt=""/>
 </div>
     <p>2D コンテンツ用のコンポーネント：スプライトとスプライトバッチ、テキスト（BitmapFont と TTF ベイク）、アニメーション、グラデーション、ボタン、スクロール、クリッピング、ローラー。</p>
-<p>リポジトリ: <a href="https://github.com/dekiengine/deki-2d">github.com/dekiengine/deki-2d</a> · 最新リリース: 0.70.0 · エンジン 0.70.0 以降が必要 · 依存: <a href="https://dekiengine.github.io/deki-rendering/ja/">deki-rendering</a>, <a href="https://dekiengine.github.io/deki-input/ja/">deki-input</a></p>
+<p>リポジトリ: <a href="https://github.com/dekiengine/deki-2d">github.com/dekiengine/deki-2d</a> · 最新リリース: 0.72.0 · エンジン 0.72.0 以降が必要 · 依存: <a href="https://dekiengine.github.io/deki-rendering/ja/">deki-rendering</a>, <a href="https://dekiengine.github.io/deki-input/ja/">deki-input</a></p>
 <p><span class="tt">DekiEditor --packages-add deki-2d &lt;project&gt;</span> か、パッケージマネージャーからインストールします。エンジン自身のコンポーネントと C++ API は <a href="https://dekiengine.github.io/docs/ja/">Deki のドキュメント</a>にあります。</p>
 <p>エディターでは <b>2D</b> と表示されます。</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -573,7 +573,7 @@ KeyboardComponent</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">target</span>  </td><td class="markdownTableBodyNone">ObjectRef (TextareaComponent)  </td><td class="markdownTableBodyNone"><span class="tt">0</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">キーで入力する先のテキスト欄です。  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">mode</span>  </td><td class="markdownTableBodyNone">enum  </td><td class="markdownTableBodyNone"><span class="tt">"Lower"</span>  </td><td class="markdownTableBodyNone"><span class="tt">Lower</span>, <span class="tt">Upper</span>, <span class="tt">Symbols</span>, <span class="tt">More</span>  </td><td class="markdownTableBodyNone">Lower case, upper case, numbers and symbols, or more symbols.  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">mode</span>  </td><td class="markdownTableBodyNone">enum  </td><td class="markdownTableBodyNone"><span class="tt">"Lower"</span>  </td><td class="markdownTableBodyNone"><span class="tt">Lower</span>, <span class="tt">Upper</span>, <span class="tt">Symbols</span>, <span class="tt">More</span>  </td><td class="markdownTableBodyNone">小文字、大文字、数字と記号、またはその他の記号です。  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">isEnabled</span>  </td><td class="markdownTableBodyNone">bool  </td><td class="markdownTableBodyNone"><span class="tt">true</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">無効なキーボードは押下を無視します。  </td></tr>
 <tr class="markdownTableRowOdd">
@@ -917,7 +917,7 @@ TextComponent</h2>
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">プロパティ  </th><th class="markdownTableHeadNone">型  </th><th class="markdownTableHeadNone">デフォルト  </th><th class="markdownTableHeadNone">制約  </th><th class="markdownTableHeadNone">説明  </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">text</span>  </td><td class="markdownTableBodyNone">string  </td><td class="markdownTableBodyNone"><span class="tt">""</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">The string to draw. Newlines start a new line. What a line wider than the box does is Overflow's.  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">text</span>  </td><td class="markdownTableBodyNone">string  </td><td class="markdownTableBodyNone"><span class="tt">""</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">描画する文字列です。改行で新しい行になります。ボックスより長い行の扱いは「はみ出し」で決めます。  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">font</span>  </td><td class="markdownTableBodyNone">AssetRef (BitmapFont)  </td><td class="markdownTableBodyNone"><span class="tt">""</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">TrueType または BDF のフォントアセットです。TrueType フォントを描くサイズは「フォントサイズ」で選びます。  </td></tr>
 <tr class="markdownTableRowOdd">
@@ -937,9 +937,9 @@ TextComponent</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">verticalAlign</span>  </td><td class="markdownTableBodyNone">enum  </td><td class="markdownTableBodyNone"><span class="tt">"CapCenter"</span>  </td><td class="markdownTableBodyNone"><span class="tt">Top</span>, <span class="tt">Middle</span>, <span class="tt">Bottom</span>, <span class="tt">CapCenter</span>, <span class="tt">XCenter</span>, <span class="tt">TypoCenter</span>, <span class="tt">Baseline</span>  </td><td class="markdownTableBodyNone">上の高さの中での縦方向の配置です。キャップ中央は大文字を基準に揃えるので、たいてい見た目どおり中央に見えます。真の中央はディセンダーも含めます。  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><span class="tt">overflow</span>  </td><td class="markdownTableBodyNone">enum  </td><td class="markdownTableBodyNone"><span class="tt">"Wrap"</span>  </td><td class="markdownTableBodyNone"><span class="tt">Wrap</span>, <span class="tt">Scroll</span>  </td><td class="markdownTableBodyNone">What a text wider than its box does. Wrap goes on in a new line between words. Scroll keeps it on one line: it rests at its start, scrolls to its end and back, and fades at the edge where there is more. A text that fits never moves.  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">overflow</span>  </td><td class="markdownTableBodyNone">enum  </td><td class="markdownTableBodyNone"><span class="tt">"Wrap"</span>  </td><td class="markdownTableBodyNone"><span class="tt">Wrap</span>, <span class="tt">Scroll</span>  </td><td class="markdownTableBodyNone">ボックスより長いテキストの扱いです。折り返しは単語の区切りで次の行に続けます。スクロールは 1 行のままで、先頭で少し止まってから末尾まで流れて戻り、続きがある側の端が薄くなります。収まるテキストは動きません。  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><span class="tt">scrollSpeed</span>  </td><td class="markdownTableBodyNone">float  </td><td class="markdownTableBodyNone"><span class="tt">2</span>  </td><td class="markdownTableBodyNone">0.5 から 10。<span class="tt">overflow</span> が許すときに表示  </td><td class="markdownTableBodyNone">How fast it scrolls, in font sizes a second: 2 moves a text of size 16 by 32 pixels a second.  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">scrollSpeed</span>  </td><td class="markdownTableBodyNone">float  </td><td class="markdownTableBodyNone"><span class="tt">2</span>  </td><td class="markdownTableBodyNone">0.5 から 10。<span class="tt">overflow</span> が許すときに表示  </td><td class="markdownTableBodyNone">スクロールの速さで、1 秒あたりのフォントサイズ数です。2 なら、サイズ 16 のテキストが 1 秒に 32 ピクセル動きます。  </td></tr>
 </table>
 <p><span class="tt">sortingOrder</span>, <span class="tt">ignoreClip</span>, <span class="tt">alphaMode</span> を <a href="https://dekiengine.github.io/docs/ja/engine-core.html#engine-renderercomponent">RendererComponent</a> から継承します。</p>
 <h2 class="doxsection"><a class="anchor" id="c-textareacomponent"></a>
@@ -972,8 +972,20 @@ TextareaComponent</h2>
 変更履歴</h1>
 <p>変更履歴は英語です。</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.70.0</h2>
+0.72.0</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Added</h2>
+<ul>
+<li><b>The mouse wheel scrolls</b> a Scroll, a List and an open Dropdown, and turns a Roller, whichever the pointer is over. A list at its end passes the turn to the scroll around it. Needs the deki-input released with it.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+Changed</h2>
+<ul>
+<li><b>Gradients are smooth on 24-bit screens.</b> They were made in 16-bit colour on every screen, so a dark or slow one showed steps on a screen that can do better. There they are made in 24-bit now, which takes 3 bytes a pixel instead of 2; without memory for that, in 16-bit as before. 16-bit screens look the same. Needs the deki-rendering released with it.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
+0.70.0</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
 Changed</h2>
 <ul>
 <li>A filled circle's mask is made faster: only its ring is worked out pixel by pixel.</li>
@@ -985,23 +997,16 @@ Changed</h2>
 <li><b>Text stays sharp on a screen smaller than its layout.</b> A font kept as outlines is drawn at the size it shows there, as it already was on a bigger one, where it was drawn whole and then shrunk into broken letters.</li>
 <li><b>A shape that is scaled stays smooth.</b> One grown or shrunk the same both ways, such as a button that bounces, is drawn at the size it shows; its edge was stretched before, and lost or doubled rows.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
 Added</h2>
 <ul>
 <li><b>A text too long for its box can scroll by itself.</b> Set a Text's new <b>Overflow</b> to Scroll: the text stays on one line, rests at its start, scrolls to its end and back, and fades where there is more of it. <em>Scroll Speed</em> says how fast. One that fits looks as before. Wrap, which starts a new line, stays the default.</li>
 <li><b>A text area takes pasted text</b>: Ctrl+V (Cmd+V on a Mac) on a desktop and in the editor's Play view. A one-line box leaves line ends out, so a copied password with one at its end does not submit the box.</li>
 <li><b>Holding the delete key of the on-screen keyboard keeps deleting</b>, after a short pause, as on a phone.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-0.60.1</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
-Changed</h2>
-<ul>
-<li><b>A focused text area asks for typed text.</b> On a desktop, Shift, accented letters and an input method's Japanese, Chinese or Korean now reach it, and not only the bare key. Needs <span class="tt">deki-input</span> 0.60.1, which asks the system for typed text: <span class="tt">minEngine</span> is 0.60.1.</li>
-</ul>
 <p>それ以前のリリース: <a href="https://github.com/dekiengine/deki-2d/blob/master/CHANGELOG.md">CHANGELOG.md</a></p>
 <hr  />
-<p>パッケージのリフレクションデータから生成しています (エンジン 0.71.1)。プロパティ名はシーンファイルで使われるキーです。名前を変えても別名が残ります (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">互換性</a>)。 </p>
+<p>パッケージのリフレクションデータから生成しています (エンジン 0.72.0)。プロパティ名はシーンファイルで使われるキーです。名前を変えても別名が残ります (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">互換性</a>)。 </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
